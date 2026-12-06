@@ -22,10 +22,6 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
     goal:'Connect a website form, Telegram and CRM so each enquiry gets an owner.',
   }
   return <section id="demo" tabIndex={-1} className="story" data-step={step}>
-    <div className="journey-flow" aria-hidden="true">
-      <i className="journey-route"/><i className="journey-route"/>
-      <div className="journey-packet"><i/>{t.name}</div>
-    </div>
     <header className="story-heading shell" data-reveal>
       <div><p className="eyebrow">{uk?'Інтерактивне демо':'Interactive demo'}</p><h2>{t.headline}</h2></div>
       <nav className="story-links" aria-label={uk?'Етапи демо':'Demo chapters'}>
@@ -33,6 +29,8 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
       </nav>
     </header>
 
+    <div className="story-body shell">
+    <div className="story-chapters">
     <section id="chapter-1" className="story-chapter story-web">
       <div className="shell story-grid">
         <div className="chapter-copy" data-reveal>
@@ -89,5 +87,27 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
         </div>
       </div>
     </section>
+    </div>
+    <div className="story-workflow" aria-hidden="true" data-active="0">
+      <div className="workflow-interface">
+        {[
+          [t.labels[0],t.sample,t.item,t.request],
+          [t.labels[1],step>0?t.received:t.awaiting,t.name,t.request],
+          [t.labels[2],step===2?t.received:t.awaiting,t.manager,t.followup],
+        ].map(([label,status,title,detail],index)=><div className="workflow-panel" key={label} data-node={index}>
+          <div className="bento-bar">{label}<span>UCAN</span></div>
+          <span>{status}</span><strong>{title}</strong><p>{detail}</p>
+        </div>)}
+      </div>
+      <div className="workflow-track">
+        <svg viewBox="0 0 600 100" focusable="false">
+          <path className="workflow-track-base" d="M48 56 C168 56 189 20 300 20 S444 56 552 56"/>
+          <path className="workflow-track-fill" d="M48 56 C168 56 189 20 300 20 S444 56 552 56"/>
+          <circle className="workflow-signal" cx="48" cy="56" r="7"/>
+        </svg>
+        <div>{t.labels.map(label=><span key={label}>{label}</span>)}</div>
+      </div>
+    </div>
+    </div>
   </section>
 }

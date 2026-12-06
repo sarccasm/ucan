@@ -15,9 +15,7 @@ export function installLandingMotion(root: HTMLElement) {
   }))
 
   const story = root.querySelector<HTMLElement>('.story')
-  const packet = story?.querySelector<HTMLElement>('.journey-packet')
   const chapters = gsap.utils.toArray<HTMLElement>('.story-chapter',story)
-  const routes = story?.querySelectorAll<HTMLElement>('.journey-route')
   const surfaces = chapters.map(chapter=>chapter.querySelector<HTMLElement>('.chapter-visual')!)
   const desktop = matchMedia('(hover: hover) and (pointer: fine)')
   const pointers = new AbortController()
@@ -42,7 +40,7 @@ export function installLandingMotion(root: HTMLElement) {
     if(action&&!(event.relatedTarget instanceof Node&&action.contains(event.relatedTarget)))resetAction(action)
   },{signal:pointers.signal,passive:true})
 
-  gsap.utils.toArray<HTMLElement>('.service-catalog',root).forEach(grid=>{
+  gsap.utils.toArray<HTMLElement>('.service-catalog,.service-bento',root).forEach(grid=>{
     gsap.fromTo(grid.children,{y:12},{
       y:0,stagger:.1,ease:'power2.out',
       scrollTrigger:{trigger:grid,start:'top 94%',end:'top 64%',scrub:true},
@@ -68,59 +66,32 @@ export function installLandingMotion(root: HTMLElement) {
     })
   })
 
-  if(story&&packet&&routes?.length===2&&chapters.length===3){
-    const currentStory=story
-    const startNodes=surfaces.map(surface=>surface.querySelector<HTMLElement>('[data-enquiry]')!)
-    const chapterLinks=[...story.querySelectorAll('.story-links a')]
-    const tones=['#f5f5f2','#e7ecff','#e5efeb']
-    const mixes=tones.slice(1).map((tone,index)=>gsap.utils.interpolate(tones[index],tone))
-    let points: {x:number;y:number}[]=[]
-    let chaptersAt: number[]=[]
-    let current=-1
-    const moveX=gsap.quickSetter(packet,'x','px')
-    const moveY=gsap.quickSetter(packet,'y','px')
-    const show=gsap.quickSetter(packet,'opacity')
-    function measure(){
-      const origin=currentStory.getBoundingClientRect()
-      points=startNodes.map(node=>{
-        const bounds=node.getBoundingClientRect()
-        const direction=bounds.left-origin.left>currentStory.clientWidth/2?-1:1
-        return {x:bounds.left+bounds.width/2-origin.left+direction*4,y:bounds.top+bounds.height/2-origin.top}
-      })
-      chaptersAt=chapters.map(chapter=>chapter.getBoundingClientRect().top+window.scrollY-12)
-      routes!.forEach((rail,i)=>{
-        const a=points[i],b=points[i+1]
-        const dx=b.x-a.x,dy=b.y-a.y
-        rail.style.width=Math.hypot(dx,dy)+'px'
-        rail.style.transform=`translate(${a.x}px,${a.y}px) rotate(${Math.atan2(dy,dx)}rad)`
-      })
-    }
-
-    function update(){
-      const y=window.scrollY
-      const segment=y<chaptersAt[1]?0:1
-      const from=chaptersAt[segment],to=chaptersAt[segment+1]
-      const travel=gsap.utils.clamp(0,1,(y-from)/Math.max(1,to-from))
-      const a=points[segment],b=points[segment+1]
-      if(!a||!b)return
-      const active=segment+(travel>=.5?1:0)
-      if(current!==active){
-        current=active
-        chapterLinks.forEach((link,i)=>{
-          if(i===active)link.setAttribute('aria-current','step')
-          else link.removeAttribute('aria-current')
-        })
+  const stage = story?.querySelector<HTMLElement>('.story-workflow')
+  const line = stage?.querySelector<SVGPathElement>('.workflow-track-fill')
+  const signal = stage?.querySelector<SVGCircleElement>('.workflow-signal')
+  const media = gsap.matchMedia()
+  if(story&&stage&&line&&signal&&chapters.length===3){
+    const links=[...story.querySelectorAll('.story-links a')]
+    media.add('(min-width: 961px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)',()=>{
+      const length=line.getTotalLength()
+      const journey={progress:0}
+      line.style.strokeDasharray=String(length)
+      const update=()=>{
+        const {progress}=journey
+        const point=line.getPointAtLength(length*progress)
+        const active=progress<.25?0:progress<.75?1:2
+        line.style.strokeDashoffset=String(length*(1-progress))
+        signal.setAttribute('cx',String(point.x))
+        signal.setAttribute('cy',String(point.y))
+        stage.dataset.active=String(active)
+        links.forEach((link,index)=>index===active?link.setAttribute('aria-current','step'):link.removeAttribute('aria-current'))
       }
-      currentStory.style.setProperty('--story-tone',mixes[segment](travel))
-      routes!.forEach((rail,i)=>rail.style.setProperty('--route-fill',String(i===segment?travel:i<segment?1:0)))
-      const edge=gsap.utils.clamp(0,1,Math.min(travel,1-travel)*12)
-      moveX(gsap.utils.interpolate(a.x,b.x,travel))
-      moveY(gsap.utils.interpolate(a.y,b.y,travel))
-      show(edge)
-      currentStory.style.setProperty('--receipt-bot',String(gsap.utils.clamp(0,1,1-Math.abs(y-chaptersAt[1])/170)))
-      currentStory.style.setProperty('--receipt-crm',String(gsap.utils.clamp(0,1,1-Math.abs(y-chaptersAt[2])/170)))
-    }
-    ScrollTrigger.create({trigger:story,start:'top bottom',end:'bottom top',onRefresh:()=>{measure();update()},onUpdate:update})
+      update()
+      gsap.to(journey,{progress:1,ease:'none',onUpdate:update,scrollTrigger:{
+        trigger:chapters[0],start:'top 14%',endTrigger:chapters[2],end:'top 14%',scrub:.18,
+      }})
+      return ()=>links.forEach(link=>link.removeAttribute('aria-current'))
+    })
   }
 
   const closer = root.querySelector<HTMLElement>('.brief-transition')
@@ -138,6 +109,7 @@ export function installLandingMotion(root: HTMLElement) {
   }
 
   return ()=>{
+    media.revert()
     pointers.abort()
     actions.forEach(resetAction)
     splits.forEach(split=>split.revert())
@@ -147,7 +119,5 @@ export function installLandingMotion(root: HTMLElement) {
     })
     story?.removeAttribute('style')
     story?.querySelectorAll('.story-links [aria-current]').forEach(link=>link.removeAttribute('aria-current'))
-    routes?.forEach(route=>route.removeAttribute('style'))
-    packet?.removeAttribute('style')
   }
 }

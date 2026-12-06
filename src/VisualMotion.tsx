@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { FieldInput } from './HeroField'
 
-const HeroField = lazy(() => import('./HeroField'))
+const SystemSculpture = lazy(() => import('./SystemSculpture'))
 
 class FieldBoundary extends Component<{ children:ReactNode }, { failed:boolean }> {
   state={failed:false}
@@ -51,9 +51,9 @@ export function HeroMotion({reduced}:{reduced:boolean}) {
     }
   },[reduced])
   return <div ref={parent} className="hero-art" data-ready={ready && !reduced} aria-hidden="true">
-    <div className="signal-fallback"><i/><i/><i/><i/><i/><i/></div>
+    <div className="signal-fallback"><i/><i/><i/></div>
     {enabled && !reduced && <FieldBoundary><Suspense fallback={null}>
-      <HeroField input={input} visible={visible} ready={()=>setReady(true)} fail={()=>{setReady(false);setEnabled(false)}} />
+      <SystemSculpture input={input} visible={visible} ready={()=>setReady(true)} fail={()=>{setReady(false);setEnabled(false)}} />
     </Suspense></FieldBoundary>}
   </div>
 }

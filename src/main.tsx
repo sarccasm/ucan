@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import Story from './Story'
 import WorkProcess from './WorkProcess'
-import { Services, ServiceLinks, ServiceDetail, ScopeBuilder, SupportInfo, serviceURL, services } from './Business'
+import { Services, ServiceLinks, ServiceDetail, ScopeBuilder, SupportInfo, SelectedWork, serviceURL, services } from './Business'
 import { HeroMotion } from './VisualMotion'
 import ProjectBrief from './ProjectBrief'
 import { useReducedMotion, useSiteMotion } from './siteMotion'
@@ -126,6 +126,7 @@ function App() {
       <WorkProcess uk={uk} reduced={reduced}/>
       <ScopeBuilder uk={uk} initial={initialService} onPick={setImprovement}/>
       <Story uk={uk} onPick={setImprovement} />
+      <SelectedWork uk={uk}/>
       <section id="about" tabIndex={-1} className="dark">
         <div className="shell block-pad intro grid">
           <p className="eyebrow">{text.about}</p>

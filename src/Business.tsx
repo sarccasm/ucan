@@ -1,6 +1,7 @@
 import { useState, type MouseEvent } from 'react'
 import routes from './serviceRoutes.json'
 import { offerings } from './offerings'
+import ServicePreview from './ServicePreview'
 
 const groups=[[0,1],[2,3],[4],[5,1]]
 const packageIds=['web','telegram','crm','support']
@@ -30,11 +31,18 @@ export function Services({uk}:{uk:boolean}){
         <h2>{select(uk,'Що можемо зробити','What we build')}</h2>
         <p>{words.intro}</p>
       </div>
-      <div className="service-catalog">
-        {routes.map((service,i)=><a className="service-entry" href={serviceURL(service.slug,uk)} key={service.slug} onMouseMove={hover}>
-          <h3>{uk?service.uk:service.en}</h3><p>{words.items[groups[i][0]][1]}</p>
-          <span>{select(uk,'Деталі послуги','Service details')}</span>
-        </a>)}
+      <div className="service-bento">
+        {[...routes.slice(0,3).map((service,i)=>({
+          kind:service.slug, slug:service.slug, title:uk?service.uk:service.en, copy:words.items[groups[i][0]][1],
+        })),{
+          kind:'automation',slug:'crm',title:select(uk,'Автоматизація','Automation'),
+          copy:select(uk,'Передавайте заявку між інструментами автоматично, разом з її контекстом.','Pass each enquiry and its context between tools automatically.'),
+        }].map(({kind,slug,title,copy})=><article className="service-entry bento-tile" key={kind} onMouseMove={hover}>
+          <ServicePreview kind={kind} uk={uk}/>
+          <div className="bento-copy"><h3>{title}</h3><p>{copy}</p>
+          <a href={serviceURL(slug,uk)}>{select(uk,'Деталі послуги','Service details')}</a></div>
+        </article>)}
+        <a className="bento-support" href={serviceURL('support',uk)}>{uk?routes[3].uk:routes[3].en}</a>
       </div>
     </div>
   </section>
@@ -89,7 +97,11 @@ export function ScopeBuilder({uk,onPick,initial}:{uk:boolean;onPick:(items:strin
       </div>
       <aside className="scope-summary" aria-labelledby="scope-summary-title">
         <h3 id="scope-summary-title">{select(uk,'Склад проєкту','Project scope')}</h3>
-        <div aria-live="polite">{summary.length>0?<ul>{summary.map(item=><li key={item}>{item}</li>)}</ul>:<p>{select(uk,'Оберіть потрібні послуги.','Choose the services you need.')}</p>}</div>
+        <div className="scope-breakdown" aria-live="polite">
+          {summary.length===0&&<p>{select(uk,'Оберіть потрібні послуги.','Choose the services you need.')}</p>}
+          {[[select(uk,'Послуги','Services'),titles],[select(uk,'Функції','Features'),additions]].map(([label,items])=>Array.isArray(items)&&items.length>0&&
+            <div key={String(label)}><h4>{label}</h4><ul>{items.map(item=><li key={item}>{item}</li>)}</ul></div>)}
+        </div>
         {picked.length>0&&<a className="button business-cta" href="#contacts" onClick={()=>onPick(summary.join('; '))}>{select(uk,'Перенести в бриф','Add to brief')}</a>}
       </aside>
     </div>
@@ -122,4 +134,34 @@ export function SupportInfo({uk}:{uk:boolean}){
       <div>{copy.map(([question,answer])=><details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
     </section>
   </>
+}
+
+export function SelectedWork({uk}:{uk:boolean}){
+  const [preview,setPreview]=useState<'desktop'|'mobile'>('desktop')
+  return <section className="selected-work dark" aria-labelledby="selected-work-title">
+    <div className="shell block-pad">
+      <div className="business-intro" data-reveal><h2 id="selected-work-title">{select(uk,'Вибрані проєкти','Selected work')}</h2></div>
+      <article className="work-case">
+        <div className="work-preview">
+          <div className="work-devices" role="group" aria-label={select(uk,'Розмір прев’ю','Preview size')}>
+            <button type="button" aria-pressed={preview==='desktop'} onClick={()=>setPreview('desktop')}>{select(uk,'Комп’ютер','Desktop')}</button>
+            <button type="button" aria-pressed={preview==='mobile'} onClick={()=>setPreview('mobile')}>{select(uk,'Телефон','Mobile')}</button>
+          </div>
+          <div className="work-mockup" data-device={preview} aria-hidden="true">
+            <div className="bento-bar">UCAN <span>{preview==='mobile'?'⋯':'● ● ●'}</span></div>
+            <strong>{select(uk,'На рівень вище','Build your next level')}</strong>
+            <span>{select(uk,'Сайт · Telegram · CRM','Website · Telegram · CRM')}</span>
+          </div>
+        </div>
+        <div className="work-details">
+          <h3>{select(uk,'UCAN · власний сайт','UCAN · agency website')}</h3>
+          <p>{select(uk,'Ми зробили цей сайт, щоб показати, як бізнес може опрацьовувати заявки через сайт, Telegram і CRM.','We built this website to show how a business can handle enquiries across a website, Telegram and CRM.')}</p>
+          <details><summary>{select(uk,'Деталі проєкту','Project details')}</summary>
+            <p>{select(uk,'Відвідувач може пройти шлях тестової заявки, обрати послуги та перенести цей вибір у двомовний бриф. Для телефону адаптували меню й кожен етап демо.','Visitors can follow a sample enquiry, select services and carry that selection into a bilingual brief. The mobile layout adapts the menu and each stage of the demo.')}</p>
+          </details>
+          <a href="#demo">{select(uk,'Перейти до сценарію заявки','Explore the enquiry workflow')}</a>
+        </div>
+      </article>
+    </div>
+  </section>
 }
