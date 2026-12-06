@@ -40,7 +40,7 @@ export function passagePose(progress: number, position: Vector3, rotation: Quate
   const distance = travel(MathUtils.clamp(progress, 0, 1)) / length
   path.getPointAt(distance, position)
   const distanceToDoor = position.z - DOOR_Z
-  const opening = 1 - MathUtils.smootherstep(distanceToDoor, 1.05, 2.8)
+  const opening = 1 - MathUtils.smootherstep(distanceToDoor, 1.58, 4.10)
   // Let the portal frame settle at the center while the dolly crosses it.
   const parallax = MathUtils.smootherstep(Math.abs(distanceToDoor), .65, 2.6)
   position.x += .036 * cursorX * parallax
@@ -52,7 +52,7 @@ export function passagePose(progress: number, position: Vector3, rotation: Quate
   rotation.multiply(cursorRotation.setFromEuler(cursorEuler))
 
   return {
-    angle: Math.PI/2 * opening,
+    opening,
     light: MathUtils.smootherstep(opening, .05, .98),
   }
 }

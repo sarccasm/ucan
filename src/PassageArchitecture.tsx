@@ -1,7 +1,7 @@
 import { RoundedBox } from '@react-three/drei'
-import type { ReactNode, RefObject } from 'react'
-import type { Group, MeshStandardMaterial } from 'three'
-import { DOOR_Z, LANDING, RISE, STEP_COUNT, TREAD } from './passageMotion'
+import type { ReactNode } from 'react'
+import type { MeshStandardMaterial } from 'three'
+import { LANDING, RISE, STEP_COUNT, TREAD } from './passageMotion'
 
 type Dimensions = [number, number, number]
 
@@ -63,74 +63,52 @@ function RecessedLight({ x, y, z, length }: { x:number; y:number; z:number; leng
   </group>
 }
 
-export function StairArchitecture({ hinge }: { hinge:RefObject<Group|null> }) {
+export function StairArchitecture() {
   return <>
-    <Block at={[0,-.19,3.9]} size={[9,.38,10]}><Concrete color="#b8b9b7"/></Block>
+    <Block at={[0,-.19,3.9]} size={[9,.38,10]}><Concrete color="#566475" roughness={.51}/></Block>
     {Array.from({length:STEP_COUNT},(_,i)=>{
       const top=(i+1)*RISE
       return <group key={i} position={[0,0,-i*TREAD]}>
-        <Block at={[0,(top-.062)/2,-.024]} size={[3.6,top-.062,TREAD+.012]}>
-          <Concrete color="#b1b3b1"/>
+        <Block at={[0,(top-.062)/2,-.024]} size={[3.45,top-.062,TREAD+.012]}>
+          <Concrete color="#657283"/>
         </Block>
-        <Block at={[0,top-.031,0]} size={[3.63,.062,TREAD+.016]} bevel={.007} cast>
-          <Concrete color="#d2d2ce"/>
+        <Block at={[0,top-.031,0]} size={[3.48,.062,TREAD+.016]} bevel={.009} cast>
+          <Concrete color="#a0abb9" roughness={.55}/>
         </Block>
       </group>
     })}
     <Block at={[0,LANDING/2,-8.145]} size={[4.4,LANDING,8.45]} bevel={.008}>
-      <Concrete color="#cececa"/>
+      <Concrete color="#758294" roughness={.46}/>
     </Block>
     {[-1,1].map(side=><group key={side}>
-      <Block at={[side*2.07,2.64,.05]} size={[.25,5.74,13.1]}><Concrete color="#a2a5a4"/></Block>
-      {Array.from({length:5},(_,i)=><Block key={i} at={[side*1.938,2.69,4.96-i*2.485]}
-        size={[.031,5.55,2.481]} bevel={.002}>
-        <Concrete color={i%2===0?'#c9cac6':'#c7c8c4'}/>
-      </Block>)}
-      <Block at={[side*1.53,LANDING+1.74,DOOR_Z]} size={[1.56,3.48,.37]} bevel={.011} cast>
-        <Concrete color="#d4d4cf"/>
-      </Block>
-      <Block at={[side*.790,LANDING+1.121,DOOR_Z+.025]} size={[.077,2.255,.209]} bevel={.004} cast>
-        <meshStandardMaterial color="#26282b" roughness={.63} metalness={.19}/>
-      </Block>
-    </group>)}
-    <Block at={[0,LANDING+2.89,DOOR_Z]} size={[1.56,1.26,.37]} bevel={.007} cast><Concrete color="#d4d4cf"/></Block>
-    <Block at={[0,LANDING+2.239,DOOR_Z+.025]} size={[1.655,.064,.209]} bevel={.004} cast>
-      <meshStandardMaterial color="#26282b" roughness={.63} metalness={.19}/>
-    </Block>
-    <Block at={[0,5.50,.30]} size={[4.4,.26,13.50]}>
-      <Concrete color="#cacbc7"/>
-    </Block>
-    {[-1,1].map(side=><RecessedLight key={side} x={side*1.63} y={5.363} z={-.71} length={10.35}/>)}
-    <group ref={hinge} position={[-.755,LANDING+.015,DOOR_Z]}>
-      <Block at={[.755,1.093,0]} size={[1.51,2.185,.085]} bevel={.005} cast>
-        <meshStandardMaterial color="#25272a" roughness={.79} metalness={.04} envMapIntensity={.38}/>
-      </Block>
-      {[-1,1].map(face=><group key={face} scale={[1,1,face]}>
-        <Block at={[1.335,1.032,.049]} size={[.047,.143,.014]} bevel={.004}>
-          <meshStandardMaterial color="#909397" metalness={.80} roughness={.46}/>
+      <Block at={[side*2.49,2.70,.02]} size={[.27,5.8,13.4]}><Concrete color="#364454"/></Block>
+      {Array.from({length:5},(_,i)=><group key={i}
+        position={[side*(side<0?2.20:2.29),2.69,4.07-i*2.21+(side>0?.27:0)]}
+        rotation={[0,side*(i%2===0?.16:.10),side*(side<0?.075:.035)]}>
+        <Block at={[0,0,0]} size={[.36,5.38,.56+(i%2)*.13]} bevel={.035} cast>
+          <Concrete color={i%2===0?'#596a7d':'#45576a'}/>
         </Block>
-        <Block at={[1.335,1.061,.073]} size={[.031,.032,.062]} bevel={.005}>
-          <meshStandardMaterial color="#b4b4b2" metalness={.83} roughness={.43}/>
-        </Block>
-        <Block at={[1.275,1.061,.107]} size={[.153,.028,.026]} bevel={.006}>
-          <meshStandardMaterial color="#b4b4b2" metalness={.83} roughness={.43}/>
-        </Block>
-        <Block at={[1.335,.988,.058]} size={[.012,.027,.008]} bevel={.002}>
-          <meshStandardMaterial color="#202123" roughness={.79}/>
+        <Block at={[-side*.178,.18,-.19]} size={[.013,4.43,.021]}>
+          <meshStandardMaterial color="#a9c5ed" emissive="#7094d2" emissiveIntensity={.76} roughness={.54}/>
         </Block>
       </group>)}
-      {[.27,1.91].map(y=><mesh key={y} position={[.006,y,-.035]}>
-        <cylinderGeometry args={[.013,.013,.104,12]}/><meshStandardMaterial color="#696c70" metalness={.77} roughness={.56}/>
-      </mesh>)}
+    </group>)}
+    <Block at={[0,5.53,.12]} size={[5.19,.28,13.56]}><Concrete color="#46566a"/></Block>
+    <group position={[-1.05,5.17,-.55]} rotation={[0,-.081,0]}>
+      <Block at={[0,.14,0]} size={[1.64,.27,11.20]} bevel={.06}>
+        <Concrete color="#66768a" roughness={.65}/>
+      </Block>
+      <RecessedLight x={.70} y={.002} z={0} length={10.8}/>
     </group>
+    <RecessedLight x={1.52} y={5.384} z={-1.45} length={8.4}/>
   </>
 }
 
 export function GalleryArchitecture() {
   return <>
-    <Block at={[0,LANDING+1.82,-14.20]} size={[5,3.64,.22]}><Concrete color="#aeb8ca"/></Block>
+    <Block at={[0,LANDING+1.82,-14.20]} size={[5,3.64,.22]}><Concrete color="#879ab2"/></Block>
     {[-1,1].map(side=><group key={side}>
-      <Block at={[side*2.27,LANDING+1.8,-10.35]} size={[.25,3.6,7.85]}><Concrete color="#bec6d1"/></Block>
+      <Block at={[side*2.27,LANDING+1.8,-10.35]} size={[.25,3.6,7.85]}><Concrete color="#536780"/></Block>
       <Block at={[side*1.98,LANDING+.005,-10.24]} size={[.052,.01,7.18]}>
         <meshStandardMaterial color="#45494f" roughness={.65}/>
       </Block>
@@ -138,8 +116,34 @@ export function GalleryArchitecture() {
         <meshStandardMaterial color="#3157ff" emissive="#3157ff" emissiveIntensity={.87} roughness={.55}/>
       </Block>
     </group>)}
-    <Block at={[0,LANDING-.12,-10.95]} size={[4.56,.24,6.52]}><Concrete color="#b8c1d0" roughness={.58}/></Block>
-    <Block at={[0,LANDING+3.55,-10.35]} size={[4.55,.18,7.85]}><Concrete color="#c8cac7"/></Block>
+    <Block at={[0,LANDING-.117,-10.95]} size={[4.56,.24,6.52]}><Concrete color="#677e9a" roughness={.43}/></Block>
+    <group position={[0,LANDING,-13.96]}>
+      <Block at={[0,1.72,-.095]} size={[3.46,2.93,.21]} bevel={.067}>
+        <Concrete color="#b6c8dc" roughness={.57}/>
+      </Block>
+      <Block at={[0,3.05,.056]} size={[3.15,.022,.027]}>
+        <meshStandardMaterial color="#e0edff" emissive="#b1d6ff" emissiveIntensity={1.19}/>
+      </Block>
+      <Block at={[-1.67,1.69,.043]} size={[.021,2.72,.029]}>
+        <meshStandardMaterial color="#a6c6ff" emissive="#719bff" emissiveIntensity={.92}/>
+      </Block>
+    </group>
+    <Block at={[0,LANDING+.038,-12.43]} size={[3.93,.068,1.63]} bevel={.027}>
+      <Concrete color="#7188a5" roughness={.34}/>
+    </Block>
+    <Block at={[0,LANDING+.074,-11.67]} size={[3.70,.005,.013]}>
+      <meshStandardMaterial color="#88aaff" emissive="#3157ff" emissiveIntensity={.48}/>
+    </Block>
+    <Block at={[0,LANDING+3.55,-10.35]} size={[4.55,.18,7.85]}><Concrete color="#546881"/></Block>
+    {[-1,1].map(side=><group key={side}>
+      {Array.from({length:3},(_,i)=><group key={i} position={[side*2.02,LANDING+1.68,-8.15-i*2.08+(side>0?.28:0)]}
+        rotation={[0,side*.14,-side*.11]}>
+        <Block at={[0,0,0]} size={[.29,3.44,.44]} bevel={.027}><Concrete color="#91a4bc"/></Block>
+        <Block at={[-side*.148,0,.10]} size={[.01,2.84,.017]}>
+          <meshStandardMaterial color="#bcd9ff" emissive="#74a6ff" emissiveIntensity={1.12}/>
+        </Block>
+      </group>)}
+    </group>)}
     <RecessedLight x={0} y={LANDING+3.453} z={-10.25} length={7.14}/>
   </>
 }

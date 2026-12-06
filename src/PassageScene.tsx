@@ -1,13 +1,14 @@
 import { Environment, Lightformer } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
-import { Group, MathUtils, PointLight } from 'three'
+import { Group, MathUtils, PointLight, type MeshStandardMaterial } from 'three'
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js'
 import gsap from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
 import { isSmoothScrollActive } from './siteMotion'
 import { LANDING, passagePose } from './passageMotion'
 
+import Portal from './Portal'
 import { EcosystemGallery } from './EcosystemGallery'
 import { GalleryArchitecture, StairArchitecture } from './PassageArchitecture'
 import { PassageAtmosphere, PassageVolume } from './PassageAtmosphere'
@@ -26,22 +27,23 @@ type Props={
 
 function StairHall({track,onReady,onFail,compact,uk,selection,onSelect}:Props & {compact:boolean}){
   const {camera,gl,invalidate}=useThree()
-  const hinge=useRef<Group>(null)
+  const leaves=useRef<Group>(null)
+  const portalLight=useRef<MeshStandardMaterial>(null)
   const galleryProgress=useRef(0)
   const room=useRef<PointLight>(null)
   const volume=useMemo(()=>new PassageVolume(),[])
   useEffect(()=>()=>volume.dispose(),[volume])
   useEffect(()=>{
-    if(!track.current||!hinge.current||!room.current)return
+    if(!track.current||!leaves.current||!room.current)return
     const section=track.current
     const sibling=section.nextElementSibling
     if(!(sibling instanceof HTMLElement))return
     const landing=sibling
-    const door=hinge.current
+    const shutters=leaves.current
     const lamp=room.current
     let target=0
     let progress=-1
-    let previousAngle=-1
+    let previousOpening=-1
     let pointerX=0, pointerY=0, cursorX=0, cursorY=0
     const screen=section.querySelector('.passage-screen')
     function pointer(event: Event){
@@ -64,11 +66,14 @@ function StairHall({track,onReady,onFail,compact,uk,selection,onSelect}:Props & 
       volume.inverseViewProjection.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
       volume.aperture.value=pose.light
       volume.handoff.value=MathUtils.smootherstep(next,.875,.996)
-      door.rotation.y=pose.angle
-      lamp.intensity=1+pose.light*21
-      if(Math.abs(pose.angle-previousAngle)>.001||pose.angle===0&&previousAngle!==0){
+      const spread=pose.opening
+      shutters.children[0].position.x=.013+1.28*spread
+      shutters.children[1].position.x=-.013-1.28*spread
+      if(portalLight.current)portalLight.current.emissiveIntensity=1.35+1.50*pose.light
+      lamp.intensity=1+pose.light*12
+      if(Math.abs(spread-previousOpening)>.001||spread===0&&previousOpening!==0){
         gl.shadowMap.needsUpdate=true
-        previousAngle=pose.angle
+        previousOpening=spread
       }
       section.style.setProperty('--passage-progress',String(next))
       landing.style.setProperty('--hero-fade',String(MathUtils.smootherstep(next,.89,.997)))
@@ -136,8 +141,10 @@ function StairHall({track,onReady,onFail,compact,uk,selection,onSelect}:Props & 
   },[camera,compact,gl,invalidate,onFail,onReady,track,volume])
 
   return <>
-    <StairArchitecture hinge={hinge}/>
+    <StairArchitecture/>
+    <Portal leaves={leaves} light={portalLight}/>
     <GalleryArchitecture/>
+    <pointLight position={[0,LANDING+2.5,-5.24]} intensity={4} color="#cfe1ff" distance={5.5}/>
     <EcosystemGallery section={track} progress={galleryProgress} {...{compact,uk,selection,onSelect}}/>
     <pointLight ref={room} position={[0,LANDING+2.25,-7.92]} intensity={1} color="#3157ff" distance={8}/>
     <rectAreaLight position={[0,LANDING+3.42,-8.52]} rotation={[-Math.PI/2,0,0]} width={.17} height={3.38} intensity={6} color="#e0e8ff"/>
@@ -157,15 +164,15 @@ export default function PassageScene(props:Props){
       <Lightformer intensity={1.45} position={[0,5,0]} rotation={[Math.PI/2,0,0]} scale={[5,8,1]}/>
       <Lightformer intensity={.55} position={[0,2,5]} scale={[4,4,1]}/>
     </Environment>
-    <hemisphereLight args={['#fffcf4','#a6a8ae',1.06]}/>
-    <directionalLight castShadow position={[-1.7,8,2]} intensity={1.36} color="#fff7ea"
+    <hemisphereLight args={['#e7f0ff','#65788e',.85]}/>
+    <directionalLight castShadow position={[-1.7,8,2]} intensity={1.23} color="#dceaff"
       shadow-mapSize-width={mobile?512:1024} shadow-mapSize-height={mobile?512:1024}
       shadow-radius={4} shadow-bias={-.00015} shadow-normalBias={.017} shadow-camera-left={-7} shadow-camera-right={7}
       shadow-camera-top={8} shadow-camera-bottom={-8}/>
     <directionalLight position={[1,3,4]} intensity={.30} color="#f2f6ff"/>
     <directionalLight position={[0,-3,4]} intensity={.16} color="#f4f3ef"/>
-    {[-1,1].map(side=><rectAreaLight key={side} position={[side*1.63,5.33,-.71]}
-      rotation={[-Math.PI/2,0,0]} width={.09} height={10.35} intensity={8} color="#fffaef"/>)}
+    {[-1,1].map(side=><rectAreaLight key={side} position={[side<0?-.34:1.52,side<0?5.14:5.33,-.71]}
+      rotation={[-Math.PI/2,0,0]} width={.09} height={10.35} intensity={10} color="#d7e8ff"/>)}
     <StairHall {...props} compact={mobile}/>
   </Canvas>
 }

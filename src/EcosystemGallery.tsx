@@ -1,11 +1,46 @@
 import { RoundedBox } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
-import { CanvasTexture, CatmullRomCurve3, Group, MathUtils, Mesh, MeshBasicMaterial, SRGBColorSpace, Vector3 } from 'three'
+import { CanvasTexture, CatmullRomCurve3, Color, Group, MathUtils, Mesh, MeshBasicMaterial, SRGBColorSpace, Vector3 } from 'three'
 import { LANDING } from './passageMotion'
 
 const blue = '#3157ff'
 const smooth = MathUtils.smootherstep
+
+const streamVertex=`
+varying float distanceAlong;
+void main() {
+  distanceAlong=uv.x;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+}`
+const streamFragment=`
+uniform vec3 tint;
+uniform float route;
+uniform float head;
+varying float distanceAlong;
+void main() {
+  float written=1.0-smoothstep(route-0.05,route+0.05,distanceAlong);
+  float pulse=1.0-smoothstep(0.02,0.15,abs(distanceAlong-head));
+  gl_FragColor=vec4(mix(tint,vec3(0.56,0.81,1.0),pulse),0.13+0.51*written+0.32*pulse);
+  #include <colorspace_fragment>
+}`
+
+function enquiryTexture(uk:boolean){
+  const canvas=document.createElement('canvas')
+  canvas.width=320
+  canvas.height=92
+  const ctx=canvas.getContext('2d')!
+  ctx.fillStyle='#ecf3ff'
+  ctx.fillRect(0,0,320,92)
+  ctx.fillStyle=blue
+  ctx.fillRect(19,34,21,21)
+  ctx.fillStyle='#142443'
+  ctx.font='700 32px system-ui'
+  ctx.fillText(uk?'Заявка Олени':'Olena’s enquiry',57,58)
+  const texture=new CanvasTexture(canvas)
+  texture.colorSpace=SRGBColorSpace
+  return texture
+}
 
 type GalleryProps = {
   section: RefObject<HTMLElement|null>
@@ -87,21 +122,28 @@ export function EcosystemGallery({section,progress,uk,compact,onSelect,selection
   const {invalidate}=useThree()
   const group = useRef<Group>(null)
   const items = useRef<(Group|null)[]>([])
+  const displays = useRef<(Group|null)[]>([])
   const faces = useRef<(MeshBasicMaterial|null)[]>([])
-  const dots = useRef<(Mesh|null)[]>([])
+  const packet=useRef<Group>(null)
   const streams = useRef<(Mesh|null)[]>([])
   const selected = useRef({id:-1,time:0})
   const controlsVisible = useRef(false)
   const announced = useRef(-1)
   const maps = useMemo(()=>Array.from({length:3},(_,i)=>[screen(i,false,uk),screen(i,true,uk)]),[uk])
+  const card=useMemo(()=>enquiryTexture(uk),[uk])
+  const signals=useMemo(()=>[0,1].map(()=>({
+    tint:{value:new Color(blue)},route:{value:0},head:{value:-1},
+  })),[])
   useEffect(()=>()=>maps.flat().forEach(map=>map.dispose()),[maps])
+  useEffect(()=>()=>card.dispose(),[card])
 
   const side = compact ? .83 : 1.32
   const dimensions = compact ? [[.87,.62],[.48,.90],[.87,.62]] : [[1.45,1.02],[.66,1.24],[1.45,1.02]]
   const tracks=useMemo(()=>[-1,1].map(sign=>new CatmullRomCurve3([
-    new Vector3(sign<0?-side:.22, -.40, -.08),
-    new Vector3(sign<0?-side*.62:side*.62,-.72,-.15),
-    new Vector3(sign<0?-.22:side,-.40,-.08),
+    new Vector3(sign<0?-side:.12,-.33,.24),
+    new Vector3(sign<0?-side*.84:side*.43,-.73,.36),
+    new Vector3(sign<0?-side*.38:side*.76,-.73,.41),
+    new Vector3(sign<0?-.12:side,-.33,.24),
   ])),[side])
   const point = useMemo(()=>new Vector3(),[])
 
@@ -142,6 +184,14 @@ export function EcosystemGallery({section,progress,uk,compact,onSelect,selection
       item.position.y=.19*(1-reveal)*-1+Math.sin(time*1.1+index*1.9)*.021*reveal
       item.position.z=-.28*(1-reveal)+(started&&choice.stage===index ? .10*smooth(time-selected.current.time,0,.46):0)
       item.scale.setScalar(.83+.17*reveal)
+      item.rotation.y=(index-1)*.10*(1-reveal)
+      const display=displays.current[index]
+      if(display){
+        const assembly=smooth(p,.56+index*.025,.69+index*.025)
+        display.position.y=.22*(1-assembly)
+        display.position.z=.099+.23*(1-assembly)
+        display.scale.setScalar(.76+.24*assembly)
+      }
       const face=faces.current[index]
       if(face){
         const map=maps[index][phase>index?1:0]
@@ -149,18 +199,23 @@ export function EcosystemGallery({section,progress,uk,compact,onSelect,selection
       }
     })
     streams.current.forEach((stream,index)=>{
-      if(!stream||!('opacity' in stream.material))return
-      stream.material.opacity=smooth(p,.65+index*.06,.74+index*.06)*(transfer>index+1?.52:.14)
+      if(!stream)return
+      stream.visible=p>.65+index*.045
+      const progress=MathUtils.clamp(transfer-1-index,0,1)
+      signals[index].route.value=progress
+      signals[index].head.value=progress>0&&progress<1?progress:-1
     })
-    dots.current.forEach((dot,index)=>{
-      if(!dot)return
-      const track=Math.floor(index/4)
-      const flow=smooth(transfer,track+.6,track+1.35)
-      dot.visible=flow>.05
-      tracks[track].getPointAt((time*.43+index*.237)%1,point)
-      dot.position.copy(point)
-      dot.scale.setScalar(.48+.52*flow)
-    })
+    if(packet.current){
+      const route=transfer<2?0:1
+      const transit=transfer-1-route
+      packet.current.visible=transit>.02&&transit<.98
+      if(packet.current.visible){
+        tracks[route].getPointAt(transit,point)
+        packet.current.position.set(point.x,point.y+.075,point.z+.12)
+        const dock=smooth(transit,0,.18)*(1-smooth(transit,.82,1))
+        packet.current.scale.setScalar(.66+.34*dock)
+      }
+    }
     invalidate()
   })
 
@@ -170,21 +225,31 @@ export function EcosystemGallery({section,progress,uk,compact,onSelect,selection
       <group ref={el=>{items.current[i]=el}} onClick={event=>{event.stopPropagation();onSelect(i)}}
         onPointerOver={event=>{event.stopPropagation();document.body.style.cursor='pointer'}}
         onPointerOut={()=>{document.body.style.cursor=''}}>
-        <RoundedBox args={[w+.09,h+.09,.085]} radius={i===1?.037:.022} smoothness={3}>
-          <meshStandardMaterial color="#252f42" metalness={.64} roughness={.36}/>
+        <RoundedBox args={[w+.11,h+.11,.12]} radius={i===1?.047:.031} smoothness={3}>
+          <meshStandardMaterial color="#3f566e" metalness={.62} roughness={.34}/>
         </RoundedBox>
-        <mesh position={[0,0,.044]}>
-          <planeGeometry args={[w,h]}/>
-          <meshBasicMaterial ref={el=>{faces.current[i]=el}} map={maps[i][0]} toneMapped={false}/>
-        </mesh>
+        <group ref={el=>{displays.current[i]=el}}>
+          <RoundedBox args={[w+.038,h+.038,.038]} radius={i===1?.018:.014} smoothness={2}>
+            <meshStandardMaterial color="#253b60" metalness={.45} roughness={.29}/>
+          </RoundedBox>
+          <mesh position={[0,0,.020]}>
+            <planeGeometry args={[w,h]}/>
+            <meshBasicMaterial ref={el=>{faces.current[i]=el}} map={maps[i][0]} toneMapped={false}/>
+          </mesh>
+        </group>
       </group>
     </group>)}
     {tracks.map((curve,i)=><mesh key={i} ref={el=>{streams.current[i]=el}}>
       <tubeGeometry args={[curve,28,.009,5,false]}/>
-      <meshBasicMaterial color={blue} transparent opacity={0} depthWrite={false}/>
+      <shaderMaterial vertexShader={streamVertex} fragmentShader={streamFragment} uniforms={signals[i]} transparent depthWrite={false}/>
     </mesh>)}
-    {Array.from({length:8},(_,i)=><mesh key={i} ref={el=>{dots.current[i]=el}} visible={false}>
-      <sphereGeometry args={[.018,8,6]}/><meshBasicMaterial color="#5a8eff" toneMapped={false}/>
-    </mesh>)}
+    <group ref={packet} visible={false}>
+      <RoundedBox args={[.56,.17,.038]} radius={.014} smoothness={2}>
+        <meshStandardMaterial color="#7f9ccc" metalness={.42} roughness={.38}/>
+      </RoundedBox>
+      <mesh position={[0,0,.020]}>
+        <planeGeometry args={[.532,.145]}/><meshBasicMaterial map={card} toneMapped={false}/>
+      </mesh>
+    </group>
   </group>
 }
