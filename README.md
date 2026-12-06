@@ -17,6 +17,12 @@ npm run preview
 
 ## Будова
 
+### Підключення форми брифу
+
+Демоверсія перевіряє поля в браузері й показує результат без мережевого запиту. Для підключення додайте до обох HTML-сторінок метатег `<meta name="ucan-brief-endpoint" content="https://your-backend.example/api/brief">` із реальною адресою HTTPS.
+
+Форма надсилає JSON із полями `name`, `company`, `email`, `contact`, `services`, `budget`, `description`, `deadline` і `references`. Бюджет має значення від `"0"` до `"4"` у порядку варіантів у формі. Приймайте заголовок `Idempotency-Key` і повторно перевіряйте дані на сервері. Для окремого домену дозвольте лише потрібні джерела CORS і заголовки `Content-Type` та `Idempotency-Key`. Зберігайте токен і чат Telegram у серверних секретах. Повертайте успішну HTTP-відповідь із `{"delivered":true}` лише після підтвердження від Telegram.
+
 - src/main.tsx містить композицію сторінки та навігацію.
 - src/copy.json містить тексти EN і UA.
 - src/Experience.tsx керує завантаженням WebGL, взаємодією й резервним зображенням.

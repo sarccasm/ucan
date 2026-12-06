@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import Story from './Story'
 import { HeroMotion, BriefTransition } from './VisualMotion'
-import { Brief } from './components'
+import ProjectBrief from './ProjectBrief'
 import { useReducedMotion, useSiteMotion } from './siteMotion'
 import copy from './copy.json'
 import 'lenis/dist/lenis.css'
@@ -108,6 +108,7 @@ function MobileBriefLink() {
 function App() {
   const root = useRef<HTMLDivElement>(null)
   const [improvement, setImprovement] = useState("")
+  const [briefOpen,setBriefOpen]=useState(false)
   const reduced = useReducedMotion()
   useSiteMotion(root,reduced)
   useEffect(()=>{
@@ -116,7 +117,13 @@ function App() {
     const frame=requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}))
     return ()=>cancelAnimationFrame(frame)
   },[])
-  return <div id="top" ref={root}>
+  return <div id="top" ref={root} onClick={event=>{
+    if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
+    if(!(event.target instanceof Element))return
+    if(!event.target.closest('a.button[href="#contacts"]'))return
+    event.preventDefault()
+    setBriefOpen(true)
+  }}>
     <a className="skip" href="#main">{text.skip}</a>
     <div className="site-landing">
     <Header />
@@ -160,7 +167,7 @@ function App() {
       <section id="contacts" tabIndex={-1} className="dark">
         <div className="shell block-pad split grid">
           <div data-reveal><p className="eyebrow">{text.contact}</p><h2>{uk ? 'Підготуйте бриф проєкту' : 'Prepare a project brief'}</h2><p className="muted">{uk ? 'Почніть із одного процесу, який забирає забагато часу або губиться між інструментами.' : 'Start with one workflow that takes too long or gets lost between tools.'}</p></div>
-          <Brief {...{uk}} download={text.download} {...{improvement,setImprovement}} />
+          <div><button type="button" className="button" onClick={()=>setBriefOpen(true)}>{uk?'Заповнити бриф':'Open project brief'}</button></div>
         </div>
       </section>
     </main>
@@ -169,6 +176,7 @@ function App() {
     </div></footer>
     </div>
     <MobileBriefLink />
+    <ProjectBrief uk={uk} open={briefOpen} onClose={()=>setBriefOpen(false)} description={improvement} setDescription={setImprovement}/>
   </div>
 }
 
