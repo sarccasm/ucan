@@ -370,14 +370,9 @@ html:has(.nav-drawer[open]),body:has(.nav-drawer[open]){overflow:hidden;overscro
 @media(prefers-reduced-motion:reduce){.journey-flow{display:none}.web-window,.bot-phone,.crm-window{translate:none;transition:none}}
 .chapter-copy h3{font-size:clamp(2rem,3.45vw,4.65rem);overflow-wrap:anywhere}.motion-mask-line-mask{overflow-clip-margin:1px}
 
-.project-dialog{width:min(720px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:0;border:1px solid #e1e4ef;border-radius:22px;background:#fff;color:#151a2a;overscroll-behavior:contain;box-shadow:0 24px 100px #050b284d}
-.project-dialog::backdrop{background:#070e26b8}
-body:has(.project-dialog[open]){overflow:hidden}
-.project-card{padding:clamp(20px,5vw,42px)}
-.project-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid #e5e8f0;margin-bottom:22px}
-.project-head h2,:lang(uk) .project-head h2{margin:0;font-size:clamp(1.65rem,5vw,2.45rem);line-height:1.1;letter-spacing:-.035em}
-.project-close{width:44px;height:44px;border:1px solid #d9deec;border-radius:12px;font-size:1.65rem;flex:none;color:#182345}
-.project-close:hover{background:#edf1ff}
+.project-layout{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(24px,5vw,66px);align-items:start}
+.project-card{padding:clamp(18px,3vw,35px);border:1px solid #e1e4ef;border-radius:18px;background:#fff;color:#151a2a;min-width:0}
+@media(max-width:900px){.project-layout{grid-template-columns:minmax(0,1fr)}}
 .project-form,.project-fields{display:grid;gap:19px;min-width:0}
 .project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .project-fields label:not(.project-chips label){display:grid;gap:7px;font-size:.91rem;font-weight:800;min-width:0}
@@ -401,4 +396,4 @@ body:has(.project-dialog[open]){overflow:hidden}
 .project-status{margin:0;font-size:.91rem;color:#19445b}
 .project-status:empty{display:none}
 .project-status[data-state=failed]{color:#a12038}
-@media(max-width:560px){.project-grid{grid-template-columns:1fr}.project-dialog{border-radius:15px}}
+@media(max-width:560px){.project-grid{grid-template-columns:1fr}.project-card{border-radius:15px}}

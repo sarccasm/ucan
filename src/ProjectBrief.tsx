@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import gsap from 'gsap'
+import { useRef, useState, type FormEvent } from 'react'
 
 const services = [
   ['landing','Лендинг','Landing page'],['corporate','Корпоративний сайт','Corporate website'],
@@ -10,28 +9,15 @@ const services = [
 const budgets=['До $100','$100–300','$300–500','$500–1,000','$1,000+']
 const endpoint=document.querySelector<HTMLMetaElement>('meta[name="ucan-brief-endpoint"]')?.content.trim()
 
-export default function ProjectBrief({uk,open,onClose,description,setDescription}:{
-  uk:boolean;open:boolean;onClose:()=>void;description:string;setDescription:(value:string)=>void
+export default function ProjectBrief({uk,description,setDescription}:{
+  uk:boolean;description:string;setDescription:(value:string)=>void
 }){
-  const dialog=useRef<HTMLDialogElement>(null)
   const pending=useRef(false)
   const attempt=useRef<{body:string;id:string}|null>(null)
   const [status,setStatus]=useState<'idle'|'sending'|'preview'|'sent'|'failed'>('idle')
   const [selected,setSelected]=useState<string[]>([])
   const [serviceError,setServiceError]=useState(false)
   const t=(ua:string,en:string)=>uk?ua:en
-
-  useEffect(()=>{
-    const node=dialog.current
-    if(!node||!open)return
-    if(!node.open)node.showModal()
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
-    const ctx=gsap.context(()=>{
-      gsap.from('.project-card',{y:16,opacity:0,duration:.26,ease:'power2.out'})
-      gsap.from('[data-brief-field]',{y:7,opacity:0,duration:.23,stagger:.028,delay:.07,ease:'power2.out'})
-    },node)
-    return ()=>ctx.revert()
-  },[open])
 
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault()
@@ -81,13 +67,7 @@ export default function ProjectBrief({uk,open,onClose,description,setDescription
     finally{pending.current=false}
   }
 
-  return <dialog ref={dialog} className="project-dialog" aria-labelledby="project-brief-title" onClose={onClose}
-    onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close()}}>
-    <div className="project-card">
-      <header className="project-head">
-        <h2 id="project-brief-title">{t('Заповнити бриф','Project brief')}</h2>
-        <button type="button" className="project-close" aria-label={t('Закрити бриф','Close brief')} onClick={()=>dialog.current?.close()}>×</button>
-      </header>
+  return <div className="project-card">
       <form className="project-form" onSubmit={submit} onChange={()=>{if(status==='preview'||status==='failed')setStatus('idle')}}>
         <fieldset className="project-fields" disabled={status==='sending'||status==='sent'}>
           <div className="project-grid" data-brief-field>
@@ -124,6 +104,5 @@ export default function ProjectBrief({uk,open,onClose,description,setDescription
           {status==='failed'&&t('Доставку не підтверджено. Спробуйте ще раз.','Delivery could not be confirmed. Try again.')}
         </p>
       </form>
-    </div>
-  </dialog>
+  </div>
 }

@@ -9,7 +9,7 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
     sample:'Приклад заявки', item:'Сайт для фотостудії', request:'Хочу сайт із формою бронювання.', name:'Олена · Фотостудія',
     send:'Створити тестову заявку', forward:'Передати в CRM', awaiting:'Попередній перегляд', received:'Нова тестова заявка',
     owner:'Відповідальний', task:'Наступна дія', manager:'Менеджер', followup:'Уточнити вимоги',
-    next:'Подивитися в Telegram', done:'Додати сценарій до брифу', again:'Пройти ще раз',
+    next:'Подивитися в Telegram', done:'Додати сценарій до брифу',
     goal:'Поєднати форму сайту, Telegram і CRM, щоб заявки одразу отримували відповідального.',
   } : {
     labels:['Website','Telegram','CRM'], headline:'One enquiry. Three systems.',
@@ -18,7 +18,7 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
     sample:'Sample enquiry', item:'Website for a photo studio', request:'I need a website with a booking form.', name:'Olena · Photo studio',
     send:'Create a test enquiry', forward:'Send to CRM', awaiting:'Preview', received:'New test enquiry',
     owner:'Owner', task:'Next action', manager:'Account manager', followup:'Clarify requirements',
-    next:'See it in Telegram', done:'Add workflow to brief', again:'Start again',
+    next:'See it in Telegram', done:'Add workflow to brief',
     goal:'Connect a website form, Telegram and CRM so each enquiry gets an owner.',
   }
   return <section id="demo" tabIndex={-1} className="story" data-step={step}>
@@ -78,7 +78,6 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
         <div className="chapter-copy" data-reveal>
           <p className="eyebrow">{t.labels[2]}</p><h3>{t.titles[2]}</h3><p>{t.detail[2]}</p>
           <a className="button" href="#contacts" onClick={()=>onPick(t.goal)}>{t.done}</a>
-          <a className="chapter-restart" href="#chapter-1" onClick={()=>setStep(0)}>{t.again}</a>
         </div>
         <div className="chapter-visual crm-visual">
           <div className="crm-grid" aria-hidden="true"/>
