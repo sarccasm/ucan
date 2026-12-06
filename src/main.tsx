@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import Story from './Story'
+import WorkProcess from './WorkProcess'
 import { Services, ServiceLinks, ServiceDetail, ScopeBuilder, SupportInfo, serviceURL, services } from './Business'
 import { HeroMotion } from './VisualMotion'
 import ProjectBrief from './ProjectBrief'
@@ -122,6 +123,7 @@ function App() {
         </div>
       </section>
       <Services uk={uk}/>
+      <WorkProcess uk={uk} reduced={reduced}/>
       <ScopeBuilder uk={uk} initial={initialService} onPick={setImprovement}/>
       <Story uk={uk} onPick={setImprovement} />
       <section id="about" tabIndex={-1} className="dark">
@@ -132,14 +134,6 @@ function App() {
             <p className="lede">{uk ? 'Клієнт залишає заявку. Команда бачить її в CRM, знає, хто відповідає, і може відстежити результат.' : 'A customer submits an enquiry. Your team sees it in CRM, knows who owns it and can track the outcome.'}</p>
             <p className="muted max-w-xl">{uk ? 'UCAN проєктує цей шлях цілком: форму на сайті, передачу даних, правила розподілу та звітність.' : 'UCAN designs the whole path: the form on your site, the data connection, the assignment rules and the reporting.'}</p>
           </div>
-        </div>
-      </section>
-      <section id="approach" tabIndex={-1} className="soft">
-        <div className="shell block-pad split grid">
-          <div data-reveal><p className="eyebrow">{text.nav[2]}</p><h2>{uk ? 'Як проходить проєкт' : 'How a project works'}</h2></div>
-          <ol className="steps">{text.steps.map(([title,body],i) => <li key={title} data-reveal>
-            <span aria-hidden="true">{String(i+1).padStart(2,'0')}</span><div><h3>{title}</h3><p>{body}</p></div>
-          </li>)}</ol>
         </div>
       </section>
       <section className="shell block-pad split why grid">

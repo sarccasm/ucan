@@ -42,11 +42,6 @@ export function installLandingMotion(root: HTMLElement) {
     if(action&&!(event.relatedTarget instanceof Node&&action.contains(event.relatedTarget)))resetAction(action)
   },{signal:pointers.signal,passive:true})
 
-  const process=root.querySelector<HTMLElement>('.steps')
-  if(process)gsap.fromTo(process,{'--process-progress':0},{
-    '--process-progress':1,ease:'none',
-    scrollTrigger:{trigger:process,start:'top 82%',end:'bottom 45%',scrub:true},
-  })
   gsap.utils.toArray<HTMLElement>('.service-catalog',root).forEach(grid=>{
     gsap.fromTo(grid.children,{y:12},{
       y:0,stagger:.1,ease:'power2.out',
