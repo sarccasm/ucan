@@ -46,17 +46,19 @@ export function ServiceDetail({slug,uk}:{slug:string;uk:boolean}){
   const service=routes[index]
   const words=uk?offerings.uk:offerings.en
   const title=uk?service.uk:service.en
+  const details=groups[index]
   return <>
     <section className="service-hero dark"><div className="shell block-pad">
       <nav aria-label={select(uk,'Навігаційний шлях','Breadcrumb')}><a href={uk?'./uk.html#services':'./#services'}>{select(uk,'Усі послуги','All services')}</a></nav>
-      <h1>{title}</h1><p className="lede">{words.items[groups[index][0]][1]}</p>
+      <h1>{title}</h1><p className="lede">{words.items[details[0]][1]}</p>
+      {details.length===1&&<p className="lede muted">{words.terms}</p>}
       <a className="button" href={`${uk?'./uk.html':'./'}?service=${slug}#contacts`}>{select(uk,'Обговорити проєкт','Discuss a project')}</a>
     </div></section>
-    <section className="shell block-pad" aria-labelledby="service-includes">
+    {details.length>1&&<section className="shell block-pad" aria-labelledby="service-includes">
       <h2 id="service-includes">{select(uk,'Що включає напрям','What this service covers')}</h2>
-      <div className="service-catalog">{groups[index].map(item=><article className="service-entry" key={item}><h3>{words.items[item][0]}</h3><p>{words.items[item][1]}</p></article>)}</div>
+      <div className="service-catalog">{details.map(item=><article className="service-entry" key={item}><h3>{words.items[item][0]}</h3><p>{words.items[item][1]}</p></article>)}</div>
       <p className="business-note">{words.terms}</p>
-    </section>
+    </section>}
   </>
 }
 
