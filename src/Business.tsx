@@ -2,6 +2,7 @@ import { useState, type MouseEvent } from 'react'
 import routes from './serviceRoutes.json'
 import { offerings } from './offerings'
 import ServicePreview from './ServicePreview'
+import { money, startingPrice, startingPrices } from './commercial'
 
 const groups=[[0,1],[2,3],[4],[5,1]]
 const packageIds=['web','telegram','crm','support']
@@ -33,16 +34,16 @@ export function Services({uk}:{uk:boolean}){
       </div>
       <div className="service-bento">
         {[...routes.slice(0,3).map((service,i)=>({
-          kind:service.slug, slug:service.slug, title:uk?service.uk:service.en, copy:words.items[groups[i][0]][1],
+          kind:service.slug, slug:service.slug, title:i===2?'CRM':uk?service.uk:service.en, copy:words.items[groups[i][0]][1],
         })),{
           kind:'automation',slug:'crm',title:select(uk,'Автоматизація','Automation'),
-          copy:select(uk,'Передавайте заявку між інструментами автоматично, разом з її контекстом.','Pass each enquiry and its context between tools automatically.'),
+          copy:select(uk,'Комплексне впровадження CRM з автоматизацією. Заявки потрапляють до відповідальних, а система створює завдання й нагадування.','Full CRM rollout with automation. Route enquiries to owners and create tasks and reminders automatically.'),
         }].map(({kind,slug,title,copy})=><article className="service-entry bento-tile" key={kind} onMouseMove={hover}>
           <ServicePreview kind={kind} uk={uk}/>
-          <div className="bento-copy"><h3>{title}</h3><p>{copy}</p>
-          <a href={serviceURL(slug,uk)}>{select(uk,'Деталі послуги','Service details')}</a></div>
+          <div className="bento-copy"><h3>{title}</h3><strong className="commercial-price">{startingPrice(kind as keyof typeof startingPrices,uk)}</strong><p>{copy}</p>
+          <a href={serviceURL(slug,uk)+(kind==='automation'?'#crm-automation':'')} aria-label={select(uk,`Деталі послуги «${title}»`,`${title} service details`)}>{select(uk,'Деталі послуги','Service details')}</a></div>
         </article>)}
-        <a className="bento-support" href={serviceURL('support',uk)}>{uk?routes[3].uk:routes[3].en}</a>
+        <div className="bento-support-row"><a className="bento-support" href={serviceURL('support',uk)}>{uk?routes[3].uk:routes[3].en}</a> <span>{startingPrice('support',uk)}</span></div>
       </div>
     </div>
   </section>
@@ -55,18 +56,32 @@ export function ServiceDetail({slug,uk}:{slug:string;uk:boolean}){
   const words=uk?offerings.uk:offerings.en
   const title=uk?service.uk:service.en
   const details=groups[index]
+  const rates = [
+    [[3000,'Стандартний сайт','Standard website'],[600,'Домен .cv.ua на перший рік','.cv.ua domain for the first year']],
+    [[5000,'Бот для отримання заявок із сайту','Website enquiry bot'],[10000,'Бот зі ШІ','AI-powered bot']],
+    [[5000,'Базове налаштування CRM','Basic CRM setup'],[3000,'Інтеграція сайту з CRM','Website-to-CRM integration'],[5000,'Інтеграція Telegram-бота з CRM','Telegram bot-to-CRM integration'],[15000,'Комплексне впровадження з автоматизацією','Full rollout with automation']],
+    [[1299,'Супровід сайту за місяць','Monthly website support'],[799,'Супровід звичайного Telegram-бота за місяць','Monthly standard bot support'],[1499,'Супровід бота зі ШІ за місяць','Monthly AI bot support'],[1499,'Супровід CRM за місяць','Monthly CRM support']],
+  ][index] as [number,string,string][]
+  const detailIntro=[
+    select(uk,'Погоджуємо структуру й потрібні функції, створюємо адаптивний сайт і допомагаємо з запуском. Форму заявки можна під’єднати до Telegram або CRM.','We agree the structure and features, build a responsive site and help you launch. Your enquiry form can connect to Telegram or your CRM.'),
+    select(uk,'Бот передає заявки до робочого чату. Якщо потрібно, він уточнює деталі, відповідає за вашими матеріалами або створює запис у CRM.','The bot sends enquiries to your team chat. It can also collect more details, answer from your approved materials or create a CRM record.'),
+    words.items[4][1],
+    select(uk,'Допомагаємо запустити сайт і підтримувати його в роботі. Погоджені правки в перші 14 днів після запуску включені.','We help launch your website and keep it running. Revisions within the agreed scope are included for the first 14 days after launch.'),
+  ][index]
   return <>
     <section className="service-hero dark"><div className="shell block-pad">
       <nav aria-label={select(uk,'Навігаційний шлях','Breadcrumb')}><a href={uk?'./uk.html#services':'./#services'}>{select(uk,'Усі послуги','All services')}</a></nav>
-      <h1>{title}</h1><p className="lede">{words.items[details[0]][1]}</p>
-      {details.length===1&&<p className="lede muted">{words.terms}</p>}
+      <h1>{title}</h1><p className="lede">{detailIntro}</p>
       <a className="button" href={`${uk?'./uk.html':'./'}?service=${slug}#contacts`}>{select(uk,'Обговорити проєкт','Discuss a project')}</a>
     </div></section>
-    {details.length>1&&<section className="shell block-pad" aria-labelledby="service-includes">
+    <section className="shell block-pad" aria-labelledby="service-includes" id={index===2?'crm-automation':undefined}>
       <h2 id="service-includes">{select(uk,'Що включає напрям','What this service covers')}</h2>
-      <div className="service-catalog">{details.map(item=><article className="service-entry" key={item}><h3>{words.items[item][0]}</h3><p>{words.items[item][1]}</p></article>)}</div>
+      {details.length>1&&<div className="service-catalog">{details.map(item=><article className="service-entry" key={item}><h3>{words.items[item][0]}</h3><p>{words.items[item][1]}</p></article>)}</div>}
+      <dl className="service-rates">{rates.map(([amount,ua,en],rateIndex)=><div key={ua}><dt>{select(uk,ua,en)}</dt><dd>
+        {(index===2||index===1&&rateIndex===1||index===3&&rateIndex===3)&&select(uk,'Від ','From ')}{money(amount,uk)}
+      </dd></div>)}</dl>
       <p className="business-note">{words.terms}</p>
-    </section>}
+    </section>
   </>
 }
 
@@ -76,7 +91,7 @@ const extras=[
   ['ai','Відповіді бота зі ШІ','AI bot replies'],
   ['routing','Автоматичний розподіл заявок','Automatic enquiry routing'],
 ]
-export function ScopeBuilder({uk,onPick,initial}:{uk:boolean;onPick:(items:string)=>void;initial:string}){
+export function ScopeBuilder({uk,onPick,initial}:{uk:boolean;onPick:(items:string,slugs:string[])=>void;initial:string}){
   const [picked,setPicked]=useState<string[]>(()=>packageIds.includes(initial)?[initial]:[])
   const [options,setOptions]=useState<string[]>([])
   const titles=routes.filter(item=>picked.includes(item.slug)).map(item=>uk?item.uk:item.en)
@@ -102,7 +117,7 @@ export function ScopeBuilder({uk,onPick,initial}:{uk:boolean;onPick:(items:strin
           {[[select(uk,'Послуги','Services'),titles],[select(uk,'Функції','Features'),additions]].map(([label,items])=>Array.isArray(items)&&items.length>0&&
             <div key={String(label)}><h4>{label}</h4><ul>{items.map(item=><li key={item}>{item}</li>)}</ul></div>)}
         </div>
-        {picked.length>0&&<a className="button business-cta" href="#contacts" onClick={()=>onPick(summary.join('; '))}>{select(uk,'Перенести в бриф','Add to brief')}</a>}
+        {picked.length>0&&<a className="button business-cta" href="#contacts" onClick={()=>onPick(summary.join('; '),picked)}>{select(uk,'Перенести в бриф','Add to brief')}</a>}
       </aside>
     </div>
   </section>
@@ -138,9 +153,26 @@ export function SupportInfo({uk}:{uk:boolean}){
 
 export function SelectedWork({uk}:{uk:boolean}){
   const [preview,setPreview]=useState<'desktop'|'mobile'>('desktop')
-  return <section className="selected-work dark" aria-labelledby="selected-work-title">
+  return <section id="portfolio" className="selected-work dark" aria-labelledby="selected-work-title">
     <div className="shell block-pad">
       <div className="business-intro" data-reveal><h2 id="selected-work-title">{select(uk,'Вибрані проєкти','Selected work')}</h2></div>
+      <article className="work-case">
+        <a className="work-preview work-live-preview" href="https://watchstoreservice.cv.ua/" aria-label={select(uk,'Відкрити сайт Watch Store Service','Visit the Watch Store Service website')}>
+          <div className="work-mockup" aria-hidden="true">
+            <div className="bento-bar">Watch Store Service <span>● ● ●</span></div>
+            <strong>{select(uk,'Ремонт годинників у Чернівцях','Watch repairs in Chernivtsi')}</strong>
+            <span>{select(uk,'Послуги · Каталог · Запис','Services · Catalogue · Booking')}</span>
+          </div>
+        </a>
+        <div className="work-details">
+          <h3>Watch Store Service</h3>
+          <p>{select(uk,'Сайт годинникової майстерні в Чернівцях. Відвідувач може переглянути послуги й ціни, підібрати модель годинника або перейти до запису на ремонт.','A website for a watch repair workshop in Chernivtsi. Visitors can check services and prices, browse watch models or go to the repair enquiry form.')}</p>
+          <details><summary>{select(uk,'Деталі проєкту','Project details')}</summary>
+            <p>{select(uk,'На одній сторінці зібрали прайс, каталог із фільтрами, контакти майстерні й форму заявки на ремонт.','The site brings together a service price list, a filterable watch catalogue, workshop contacts and a repair enquiry form.')}</p>
+          </details>
+          <a href="https://watchstoreservice.cv.ua/">{select(uk,'Відкрити сайт проєкту','Visit the live website')}</a>
+        </div>
+      </article>
       <article className="work-case">
         <div className="work-preview">
           <div className="work-devices" role="group" aria-label={select(uk,'Розмір прев’ю','Preview size')}>

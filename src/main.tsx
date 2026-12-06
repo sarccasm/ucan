@@ -5,6 +5,7 @@ import WorkProcess from './WorkProcess'
 import { Services, ServiceLinks, ServiceDetail, ScopeBuilder, SupportInfo, SelectedWork, serviceURL, services } from './Business'
 import { HeroMotion } from './VisualMotion'
 import ProjectBrief from './ProjectBrief'
+import { telegramURL } from './commercial'
 import { useReducedMotion, useSiteMotion } from './siteMotion'
 import copy from './copy.json'
 import 'lenis/dist/lenis.css'
@@ -66,6 +67,7 @@ function Header() {
           <div className="service-mega-panel"><ServiceLinks uk={uk}/></div>
         </details>
         {navigation.map(([id,label]) => <a key={id} href={`${prefix}#${id}`} onClick={() => focusSection(id)}>{label}</a>)}
+        {telegramURL&&<a href={telegramURL}>Telegram</a>}
       </nav>
     </header>
     </div>
@@ -85,6 +87,7 @@ function Header() {
           {navigation.map(([id,label]) => <a key={id} href={`${prefix}#${id}`} onClick={() => focusSection(id)}>
             {label}<span className="drawer-mark" aria-hidden="true" />
           </a>)}
+          {telegramURL&&<a href={telegramURL}>Telegram</a>}
         </nav>
       </div>
     </dialog>
@@ -96,6 +99,15 @@ function App() {
   const initialService=new URLSearchParams(location.search).get('service')??''
   const selectedService=services.find(item=>item.slug===initialService)
   const [improvement,setImprovement]=useState(()=>selectedService?(uk?selectedService.uk:selectedService.en):'')
+  const [briefServices,setBriefServices]=useState(initialService?[initialService]:[])
+  const scopeNote=useRef('')
+  function addScope(items:string,slugs:string[]){
+    const previous=scopeNote.current
+    const note=(uk?'Склад проєкту — ':'Project scope — ')+items
+    scopeNote.current=note
+    setImprovement(current=>[current.split('\n').filter(line=>line!==previous).join('\n').trim(),note].filter(Boolean).join('\n'))
+    setBriefServices(slugs)
+  }
   const reduced = useReducedMotion()
   useSiteMotion(root,reduced)
   useEffect(()=>{
@@ -117,14 +129,14 @@ function App() {
           <h1>{(uk ? ['Сайти, боти й CRM', 'в одній системі'] : ['Websites, bots and CRM', 'in one system']).map(line => <span className="hero-line" key={line}><span>{line}</span></span>)}</h1>
           <p className="lede">{uk ? 'Створюємо сайти, Telegram-ботів і CRM-інтеграції, щоб заявки одразу потрапляли до команди.' : 'We build websites, Telegram bots and CRM integrations so new enquiries reach the right people.'}</p>
           <div className="hero-actions">
-            <a className="button business-cta" href="#services">{uk?'Переглянути послуги':'Explore services'}</a>
+            <a className="button business-cta" href="#contacts">{uk?'Обговорити проєкт':'Discuss a project'}</a>
             <a href="#estimate">{uk?'Скласти проєкт':'Build project scope'}</a>
           </div>
         </div>
       </section>
       <Services uk={uk}/>
       <WorkProcess uk={uk} reduced={reduced}/>
-      <ScopeBuilder uk={uk} initial={initialService} onPick={setImprovement}/>
+      <ScopeBuilder uk={uk} initial={initialService} onPick={addScope}/>
       <Story uk={uk} onPick={setImprovement} />
       <SelectedWork uk={uk}/>
       <section id="about" tabIndex={-1} className="dark">
@@ -139,19 +151,36 @@ function App() {
       </section>
       <section className="shell block-pad split why grid">
         <figure className="architecture"><img src="./assets/stairs.webp" width="338" height="338" loading="lazy" alt={uk ? 'Перехресні бетонні сходи' : 'Intersecting concrete stairs'} /></figure>
-        <div data-reveal><p className="eyebrow">{text.why}</p><h2>{text.whyTitle}</h2><ul className="reasons">{text.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul></div>
+        <div data-reveal><p className="eyebrow">{text.why}</p><h2>{uk?'Чому обирають UCAN':'Why choose UCAN'}</h2><ul className="reasons">{(uk?[
+          'Одна команда для сайту, бота й CRM — простіше узгодити, як вони працюють разом.',
+          'Підключаємо інструменти, якими вже користується команда, якщо вони підтримують інтеграцію.',
+          'Погоджуємо обсяг робіт до старту й допомагаємо з правками після запуску.',
+        ]:[
+          'One team for your website, bot and CRM, so the tools are designed to work together.',
+          'We connect the tools your team already uses when they support the integration.',
+          'We agree the scope before work starts and help with revisions after launch.',
+        ]).map(reason => <li key={reason}>{reason}</li>)}</ul></div>
       </section>
       <SupportInfo uk={uk}/>
       </>}
       {!servicePage&&<section id="contacts" tabIndex={-1} className="dark project-section">
         <div className="shell block-pad project-layout">
-          <div data-reveal><p className="eyebrow">{text.contact}</p><h2>{uk ? 'Підготуйте бриф проєкту' : 'Prepare a project brief'}</h2><p className="muted">{uk ? 'Почніть із одного процесу, який забирає забагато часу або губиться між інструментами.' : 'Start with one workflow that takes too long or gets lost between tools.'}</p></div>
-          <ProjectBrief uk={uk} description={improvement} setDescription={setImprovement}/>
+          <div data-reveal><p className="eyebrow">{text.contact}</p><h2>{uk ? 'Підготуйте бриф проєкту' : 'Prepare a project brief'}</h2><p className="muted">{uk ? 'Опишіть, що хочете запустити або покращити. Вкажіть потрібні послуги й бажаний термін.' : 'Tell us what you want to launch or improve. Include the services you need and your preferred timing.'}</p>
+          {telegramURL&&<a className="contact-telegram" href={telegramURL}>{uk?'Написати в Telegram':'Message us on Telegram'}</a>}</div>
+          <ProjectBrief uk={uk} description={improvement} setDescription={setImprovement} scopeServices={briefServices}/>
         </div>
       </section>}
     </main>
-    <footer className="dark"><div className="shell footer flex items-center justify-between">
-      <a href={prefix+"#top"} className="wordmark">UCAN</a>
+    <footer className="dark"><div className="shell footer commercial-footer">
+      <div><a href={prefix+"#top"} className="wordmark">UCAN</a><p>{uk?'Сайти, Telegram-боти та CRM':'Websites, Telegram bots and CRM'}</p></div>
+      <nav aria-label={uk?'Послуги у футері':'Footer services'}>
+        {services.map(service=><a key={service.slug} href={serviceURL(service.slug,uk)}>{uk?service.uk:service.en}</a>)}
+      </nav>
+      <nav aria-label={uk?'Зв’язок з UCAN':'Contact UCAN'}>
+        <a href={prefix+'#contacts'}>{uk?'Бриф проєкту':'Project brief'}</a>
+        {telegramURL&&<a href={telegramURL}>{uk?'Написати в Telegram':'Message us on Telegram'}</a>}
+        <a href={prefix+'#portfolio'}>{uk?'Портфоліо':'Portfolio'}</a>
+      </nav>
     </div></footer>
     </div>
   </div>
