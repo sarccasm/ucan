@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "web",
+    "uk": "Розробка сайтів",
+    "en": "Website development"
+  },
+  {
+    "slug": "telegram",
+    "uk": "Telegram-боти",
+    "en": "Telegram bots"
+  },
+  {
+    "slug": "crm",
+    "uk": "CRM та автоматизація",
+    "en": "CRM and automation"
+  },
+  {
+    "slug": "support",
+    "uk": "Супровід і запуск",
+    "en": "Launch and support"
+  }
+]

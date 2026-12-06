@@ -5,7 +5,7 @@ import SplitText from 'gsap/SplitText'
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
 export function installLandingMotion(root: HTMLElement) {
-  const headings = [...root.querySelectorAll<HTMLElement>('[data-reveal] h2,.chapter-copy h3')]
+  const headings = [...root.querySelectorAll<HTMLElement>('[data-reveal] h2,.chapter-copy h3,.service-hero h1')]
   const splits = headings.map(heading=>SplitText.create(heading,{
     type:'lines', mask:'lines', linesClass:'motion-line', autoSplit:true,
     onSplit: split=>gsap.fromTo(split.lines,{yPercent:96},{
@@ -21,6 +21,38 @@ export function installLandingMotion(root: HTMLElement) {
   const surfaces = chapters.map(chapter=>chapter.querySelector<HTMLElement>('.chapter-visual')!)
   const desktop = matchMedia('(hover: hover) and (pointer: fine)')
   const pointers = new AbortController()
+  const actions=[...root.querySelectorAll<HTMLElement>('.business-cta')]
+  const resetAction=(action:HTMLElement)=>{
+    action.style.removeProperty('--mag-x')
+    action.style.removeProperty('--mag-y')
+  }
+  root.addEventListener('pointermove',event=>{
+    if(!desktop.matches||event.pointerType==='touch'||!(event.target instanceof Element))return
+    const action=event.target.closest<HTMLElement>('.business-cta')
+    if(!action)return
+    const box=action.getBoundingClientRect()
+    const x=(event.clientX-box.left)/box.width-.5
+    const y=(event.clientY-box.top)/box.height-.5
+    action.style.setProperty('--mag-x',`${x*8}px`)
+    action.style.setProperty('--mag-y',`${y*5}px`)
+  },{signal:pointers.signal,passive:true})
+  root.addEventListener('pointerout',event=>{
+    if(!(event.target instanceof Element))return
+    const action=event.target.closest<HTMLElement>('.business-cta')
+    if(action&&!(event.relatedTarget instanceof Node&&action.contains(event.relatedTarget)))resetAction(action)
+  },{signal:pointers.signal,passive:true})
+
+  const process=root.querySelector<HTMLElement>('.steps')
+  if(process)gsap.fromTo(process,{'--process-progress':0},{
+    '--process-progress':1,ease:'none',
+    scrollTrigger:{trigger:process,start:'top 82%',end:'bottom 45%',scrub:true},
+  })
+  gsap.utils.toArray<HTMLElement>('.service-catalog',root).forEach(grid=>{
+    gsap.fromTo(grid.children,{y:12},{
+      y:0,stagger:.1,ease:'power2.out',
+      scrollTrigger:{trigger:grid,start:'top 94%',end:'top 64%',scrub:true},
+    })
+  })
 
   surfaces.forEach(surface=>{
     const clear=()=>{
@@ -112,6 +144,7 @@ export function installLandingMotion(root: HTMLElement) {
 
   return ()=>{
     pointers.abort()
+    actions.forEach(resetAction)
     splits.forEach(split=>split.revert())
     surfaces.forEach(surface=>{
       surface.style.removeProperty('--cursor-x')

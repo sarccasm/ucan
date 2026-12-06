@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>404 · UCAN</title>
+<style>body{margin:0;padding:12vh 7vw;background:#0a1022;color:#f6f7ff;font:1.1rem system-ui}h1{font-size:clamp(2rem,7vw,5rem);line-height:1}a{color:#bfd0ff;margin-right:1rem}</style>
+<main>
+  <p>UCAN · 404</p>
+  <h1>Сторінку не знайдено</h1>
+  <p lang="en">This page could not be found.</p>
+  <a href="/ucan/uk.html" id="ua-home">На головну</a><a href="/ucan/" lang="en" id="en-home">English homepage</a>
+</main>
+<script>
+  if (location.pathname !== '/ucan' && !location.pathname.startsWith('/ucan/')) {
+    document.getElementById('ua-home').href = '/uk.html';
+    document.getElementById('en-home').href = '/';
+  }
+</script>
+</html>

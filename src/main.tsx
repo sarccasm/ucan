@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import Story from './Story'
+import { Services, ServiceLinks, ServiceDetail, ScopeBuilder, SupportInfo, serviceURL, services } from './Business'
 import { HeroMotion } from './VisualMotion'
 import ProjectBrief from './ProjectBrief'
 import { useReducedMotion, useSiteMotion } from './siteMotion'
@@ -10,15 +11,24 @@ import './style.css'
 
 const uk = document.documentElement.lang === 'uk'
 const text = uk ? copy.uk : copy.en
+const servicePage = document.body.dataset.service
+const home = uk ? './uk.html' : './'
+const prefix = servicePage ? home : ''
 const navigation = [
   ['demo', uk ? 'Демо' : 'Demo'],
   ['approach', text.nav[2]], ['contacts', text.nav[3]],
 ]
-const languageURL = uk ? './' : './uk.html'
+const languageURL = servicePage ? serviceURL(servicePage,!uk) : uk ? './' : './uk.html'
 
 function Header() {
   const [open,setOpen] = useState(false)
   const drawer = useRef<HTMLDialogElement>(null)
+  const mega = useRef<HTMLDetailsElement>(null)
+  useEffect(()=>{
+    const outside=(event:PointerEvent)=>{if(event.target instanceof Node&&!mega.current?.contains(event.target))mega.current?.removeAttribute('open')}
+    document.addEventListener('pointerdown',outside)
+    return ()=>document.removeEventListener('pointerdown',outside)
+  },[])
   useEffect(() => {
     const compact = matchMedia('(max-width: 900px)')
     const resize = () => { if (!compact.matches) drawer.current?.close() }
@@ -35,7 +45,7 @@ function Header() {
   return <>
     <div className="header-shell">
     <header className="shell header">
-      <a href="#top" className="wordmark" aria-label={uk ? 'UCAN, на початок сторінки' : 'UCAN home'}>UCAN</a>
+      <a href={prefix+"#top"} className="wordmark" aria-label={uk ? 'UCAN, на початок сторінки' : 'UCAN home'}>UCAN</a>
       <div className="header-tools flex items-center">
         <div className="languages" role="group" aria-label={uk ? 'Мова' : 'Language'}>
           {uk ? <a href={languageURL} onClick={language} lang="en" aria-label="English">EN</a> : <span aria-current="true">EN</span>}
@@ -49,7 +59,13 @@ function Header() {
         </button>
       </div>
       <nav aria-label={navLabel}>
-        {navigation.map(([id,label]) => <a key={id} href={`#${id}`} onClick={() => focusSection(id)}>{label}</a>)}
+        <details className="service-mega" ref={mega} onKeyDown={event=>{
+          if(event.key==='Escape'&&mega.current?.open){mega.current.open=false;mega.current.querySelector('summary')?.focus()}
+        }}>
+          <summary>{uk?'Послуги':'Services'}</summary>
+          <div className="service-mega-panel"><ServiceLinks uk={uk}/></div>
+        </details>
+        {navigation.map(([id,label]) => <a key={id} href={`${prefix}#${id}`} onClick={() => focusSection(id)}>{label}</a>)}
       </nav>
     </header>
     </div>
@@ -65,7 +81,8 @@ function Header() {
           </button>
         </div>
         <nav className="drawer-nav" aria-label={navLabel}>
-          {navigation.map(([id,label]) => <a key={id} href={`#${id}`} onClick={() => focusSection(id)}>
+          <div className="drawer-services"><strong>{uk?'Послуги':'Services'}</strong><ServiceLinks uk={uk} onChoose={()=>drawer.current?.close()}/></div>
+          {navigation.map(([id,label]) => <a key={id} href={`${prefix}#${id}`} onClick={() => focusSection(id)}>
             {label}<span className="drawer-mark" aria-hidden="true" />
           </a>)}
         </nav>
@@ -76,7 +93,9 @@ function Header() {
 
 function App() {
   const root = useRef<HTMLDivElement>(null)
-  const [improvement, setImprovement] = useState("")
+  const initialService=new URLSearchParams(location.search).get('service')??''
+  const selectedService=services.find(item=>item.slug===initialService)
+  const [improvement,setImprovement]=useState(()=>selectedService?(uk?selectedService.uk:selectedService.en):'')
   const reduced = useReducedMotion()
   useSiteMotion(root,reduced)
   useEffect(()=>{
@@ -90,14 +109,21 @@ function App() {
     <div className="site-landing">
     <Header />
     <main id="main" tabIndex={-1}>
+      {servicePage ? <ServiceDetail slug={servicePage} uk={uk}/> : <>
       <section className="hero motion-hero">
         <HeroMotion reduced={reduced} />
         <div className="hero-copy shell">
           <p className="eyebrow">{uk ? 'Цифровий партнер для бізнесу' : 'Digital systems partner'}</p>
           <h1>{(uk ? ['Сайти, боти й CRM', 'в одній системі'] : ['Websites, bots and CRM', 'in one system']).map(line => <span className="hero-line" key={line}><span>{line}</span></span>)}</h1>
           <p className="lede">{uk ? 'Створюємо сайти, Telegram-ботів і CRM-інтеграції, щоб заявки одразу потрапляли до команди.' : 'We build websites, Telegram bots and CRM integrations so new enquiries reach the right people.'}</p>
+          <div className="hero-actions">
+            <a className="button business-cta" href="#services">{uk?'Переглянути послуги':'Explore services'}</a>
+            <a href="#estimate">{uk?'Скласти проєкт':'Build project scope'}</a>
+          </div>
         </div>
       </section>
+      <Services uk={uk}/>
+      <ScopeBuilder uk={uk} initial={initialService} onPick={setImprovement}/>
       <Story uk={uk} onPick={setImprovement} />
       <section id="about" tabIndex={-1} className="dark">
         <div className="shell block-pad intro grid">
@@ -121,15 +147,17 @@ function App() {
         <figure className="architecture"><img src="./assets/stairs.webp" width="338" height="338" loading="lazy" alt={uk ? 'Перехресні бетонні сходи' : 'Intersecting concrete stairs'} /></figure>
         <div data-reveal><p className="eyebrow">{text.why}</p><h2>{text.whyTitle}</h2><ul className="reasons">{text.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul></div>
       </section>
-      <section id="contacts" tabIndex={-1} className="dark project-section">
+      <SupportInfo uk={uk}/>
+      </>}
+      {!servicePage&&<section id="contacts" tabIndex={-1} className="dark project-section">
         <div className="shell block-pad project-layout">
           <div data-reveal><p className="eyebrow">{text.contact}</p><h2>{uk ? 'Підготуйте бриф проєкту' : 'Prepare a project brief'}</h2><p className="muted">{uk ? 'Почніть із одного процесу, який забирає забагато часу або губиться між інструментами.' : 'Start with one workflow that takes too long or gets lost between tools.'}</p></div>
           <ProjectBrief uk={uk} description={improvement} setDescription={setImprovement}/>
         </div>
-      </section>
+      </section>}
     </main>
     <footer className="dark"><div className="shell footer flex items-center justify-between">
-      <a href="#top" className="wordmark">UCAN</a>
+      <a href={prefix+"#top"} className="wordmark">UCAN</a>
     </div></footer>
     </div>
   </div>

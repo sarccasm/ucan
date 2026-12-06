@@ -27,7 +27,7 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
       <div className="journey-packet"><i/>{t.name}</div>
     </div>
     <header className="story-heading shell" data-reveal>
-      <h2>{t.headline}</h2>
+      <div><p className="eyebrow">{uk?'Інтерактивне демо':'Interactive demo'}</p><h2>{t.headline}</h2></div>
       <nav className="story-links" aria-label={uk?'Етапи демо':'Demo chapters'}>
         {t.labels.map((label,i)=><a key={label} href={`#chapter-${i+1}`}>{label}</a>)}
       </nav>
