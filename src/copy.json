@@ -1,0 +1,180 @@
+{
+  "en": {
+    "nav": [
+      "About",
+      "Services",
+      "Approach",
+      "Contacts"
+    ],
+    "skip": "Skip to content",
+    "hero": [
+      "BUILD YOUR",
+      "NEXT LEVEL"
+    ],
+    "eyebrow": "Digital systems partner",
+    "lede": "We build connected digital systems that move businesses forward.",
+    "cta": "Let's talk",
+    "disciplines": [
+      "Strategy",
+      "Technology",
+      "Integration",
+      "Growth"
+    ],
+    "about": "About UCAN",
+    "aboutTitle": "More than digital solutions.",
+    "aboutBody": [
+      "UCAN connects the tools your business relies on, from the website customers see to the workflows your team runs every day.",
+      "We start with how your business works. Then we design the technology, integrations and measurement around what you need to improve."
+    ],
+    "serviceTitle": "One connected system.",
+    "services": [
+      [
+        "Web development",
+        "Build a site or application that helps customers take the next step and fits your operations."
+      ],
+      [
+        "CRM & automation",
+        "Keep leads, follow-ups and handoffs in one workflow. Automate the repetitive steps."
+      ],
+      [
+        "Integrations",
+        "Connect the systems you already use so data moves between teams and tools."
+      ],
+      [
+        "Digital strategy",
+        "Turn business goals into a roadmap with clear priorities and a practical order of work."
+      ],
+      [
+        "Analytics & optimization",
+        "Track the signals that matter and use them to decide what to improve next."
+      ]
+    ],
+    "approachTitle": "From complexity to clarity.",
+    "steps": [
+      [
+        "Analyze",
+        "Map your workflows, bottlenecks and existing tools."
+      ],
+      [
+        "Prioritize",
+        "Agree on the outcomes and decide where to start."
+      ],
+      [
+        "Design",
+        "Define how the experience, data and systems fit together."
+      ],
+      [
+        "Build",
+        "Implement and test the solution against real workflows."
+      ],
+      [
+        "Integrate",
+        "Connect the tools and prepare your team to use them."
+      ],
+      [
+        "Improve",
+        "Review what changed and prioritize the next iteration."
+      ]
+    ],
+    "why": "Why UCAN",
+    "whyTitle": "Built around your business.",
+    "reasons": [
+      "Workflows shaped around how your team operates",
+      "Tools that share data and reduce manual handoffs",
+      "Clear measures for progress after launch"
+    ],
+    "contact": "Start a project",
+    "contactTitle": "Ready to build more?",
+    "contactBody": "Describe the business goal, the tools you use today and what you want to improve.",
+    "download": "Download project brief"
+  },
+  "uk": {
+    "nav": [
+      "Про нас",
+      "Послуги",
+      "Підхід",
+      "Контакти"
+    ],
+    "skip": "Перейти до вмісту",
+    "hero": [
+      "ВИВЕДІТЬ БІЗНЕС",
+      "НА НОВИЙ РІВЕНЬ"
+    ],
+    "eyebrow": "Партнер із цифрового розвитку",
+    "lede": "Ми поєднуємо цифрові інструменти в єдину систему, щоб ваш бізнес міг зростати.",
+    "cta": "Обговорімо проєкт",
+    "disciplines": [
+      "Стратегія",
+      "Технології",
+      "Інтеграція",
+      "Зростання"
+    ],
+    "about": "Про UCAN",
+    "aboutTitle": "Більше, ніж цифрові рішення.",
+    "aboutBody": [
+      "UCAN поєднує інструменти, на яких тримається ваш бізнес, від сайту для клієнтів до щоденних процесів команди.",
+      "Спочатку з’ясовуємо, як працює ваш бізнес. Потім добираємо технології, інтеграції та показники під конкретні завдання."
+    ],
+    "serviceTitle": "Єдина цифрова система.",
+    "services": [
+      [
+        "Веброзробка",
+        "Розробляємо сайти й застосунки, які допомагають клієнтам зробити наступний крок і вписуються у ваші процеси."
+      ],
+      [
+        "CRM та автоматизація",
+        "Об’єднуємо заявки, повторні звернення й передачу задач між командами. Автоматизуємо рутинні кроки."
+      ],
+      [
+        "Інтеграції",
+        "З’єднуємо наявні системи, щоб дані вільно передавалися між інструментами й командами."
+      ],
+      [
+        "Цифрова стратегія",
+        "Перетворюємо бізнес-цілі на план із чіткими пріоритетами та послідовністю робіт."
+      ],
+      [
+        "Аналітика й оптимізація",
+        "Відстежуємо важливі показники й на їхній основі визначаємо, що покращувати далі."
+      ]
+    ],
+    "approachTitle": "Від складності до ясності.",
+    "steps": [
+      [
+        "Аналіз",
+        "Вивчаємо процеси, вузькі місця й інструменти."
+      ],
+      [
+        "Пріоритети",
+        "Узгоджуємо цілі та обираємо, із чого почати."
+      ],
+      [
+        "Дизайн",
+        "Визначаємо, як поєднати досвід користувачів, дані та системи."
+      ],
+      [
+        "Розробка",
+        "Реалізуємо рішення й тестуємо його на реальних сценаріях."
+      ],
+      [
+        "Інтеграція",
+        "З’єднуємо інструменти й готуємо команду до роботи з ними."
+      ],
+      [
+        "Розвиток",
+        "Оцінюємо результат і визначаємо наступні покращення."
+      ]
+    ],
+    "why": "Чому UCAN",
+    "whyTitle": "З урахуванням вашого бізнесу.",
+    "reasons": [
+      "Робочі процеси, адаптовані до вашої команди",
+      "Обмін даними між інструментами й менше ручної роботи",
+      "Чіткі показники прогресу після запуску"
+    ],
+    "contact": "Початок співпраці",
+    "contactTitle": "Готові до наступного кроку?",
+    "contactBody": "Опишіть бізнес-ціль, інструменти, якими користуєтеся зараз, і те, що хочете покращити.",
+    "download": "Завантажити бриф"
+  }
+}
