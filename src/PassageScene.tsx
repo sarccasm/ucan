@@ -84,7 +84,7 @@ function StairHall({track,onReady,onFail,compact}:Props & {compact:boolean}){
     let target=0
     let progress=-1
     let previousAngle=-1
-    let pointerX=0, pointerY=0, cursorX=0, cursorY=0, velocity=0
+    let pointerX=0, pointerY=0, cursorX=0, cursorY=0
     const screen=section.querySelector('.passage-screen')
     function pointer(event: Event){
       if(!(event instanceof PointerEvent)||event.pointerType==='touch')return
@@ -100,7 +100,7 @@ function StairHall({track,onReady,onFail,compact}:Props & {compact:boolean}){
     gl.shadowMap.autoUpdate=false
     function render(next:number){
       progress=next
-      const pose=passagePose(next,camera.position,camera.quaternion,cursorX,cursorY,velocity)
+      const pose=passagePose(next,camera.position,camera.quaternion,cursorX,cursorY)
       camera.updateMatrixWorld()
       volume.inverseViewProjection.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
       volume.aperture.value=pose.light
@@ -129,14 +129,12 @@ function StairHall({track,onReady,onFail,compact}:Props & {compact:boolean}){
       // Lenis already damps wheel input. Native scrolling uses this filter.
       const next=isSmoothScrollActive()||Math.abs(remaining)<.0001
         ? target
-        : MathUtils.damp(progress,target,24,dt)
+        : MathUtils.damp(progress,target,19,dt)
       const nextX=MathUtils.damp(cursorX,pointerX,9,dt)
       const nextY=MathUtils.damp(cursorY,pointerY,9,dt)
-      const nextVelocity=MathUtils.damp(velocity,(next-progress)/dt,12,dt)
-      if(next===progress&&Math.abs(nextX-cursorX)+Math.abs(nextY-cursorY)+Math.abs(nextVelocity-velocity)<.0001)return
+      if(next===progress&&Math.abs(nextX-cursorX)+Math.abs(nextY-cursorY)<.0001)return
       cursorX=nextX
       cursorY=nextY
-      velocity=nextVelocity
       render(next)
     }
     gsap.ticker.add(tick)
