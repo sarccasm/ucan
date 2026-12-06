@@ -378,6 +378,8 @@ html:has(.nav-drawer[open]),body:has(.nav-drawer[open]){overflow:hidden;overscro
 .project-fields label:not(.project-chips label){display:grid;gap:7px;font-size:.91rem;font-weight:800;min-width:0}
 .project-fields :is(input:not([type=radio],[type=checkbox]),textarea){width:100%;min-height:46px;background:#fafbfe;border:1px solid #d8deeb;border-radius:11px;color:#151a2a;padding:11px 13px;font-weight:500;font-size:1rem;transition:border-color .18s,box-shadow .18s}
 .project-fields textarea{resize:vertical}
+.project-fields input[type=date]{display:block;box-sizing:border-box;min-width:0;max-width:100%;min-inline-size:0;max-inline-size:100%}
+.project-fields input[type=date]::-webkit-date-and-time-value{min-width:0;text-align:left}
 .project-fields :is(input:not([type=radio],[type=checkbox]),textarea):focus{outline:0;border-color:#3157ff;box-shadow:0 0 0 3px #3157ff26}
 .project-chips{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
 .project-chips legend{font-size:.91rem;font-weight:800;margin-bottom:9px}
@@ -424,6 +426,13 @@ a.service-entry:hover{background:radial-gradient(circle at var(--highlight-x,50%
 .drawer-services{display:grid;gap:3px;padding-block:10px}
 .drawer-services>strong{margin-bottom:6px}
 .drawer-services .service-menu-link{font-size:1rem;padding:9px 12px;border-radius:7px}
+.nav-drawer{--line:#34405b;background:#111a30;color:#f2f5ff;border-right-color:#34405b;color-scheme:dark}
+.nav-drawer .drawer-close:hover{background:#263454}
+.nav-drawer :focus-visible{outline-color:#a8baff}
+.nav-drawer .drawer-nav a:hover{color:#baccff}
+.nav-drawer .drawer-services .service-menu-link{display:grid;justify-content:stretch;gap:4px;background:#192440;color:#f2f5ff;border-bottom-color:#293757;padding:12px 14px}
+.nav-drawer .drawer-services .service-menu-link:hover,.nav-drawer .drawer-services .service-menu-link:focus-visible{background:#223354}
+.nav-drawer .drawer-services .service-menu-link span{color:#bac7e5;font-weight:500}
 .service-hero nav{margin-bottom:26px}
 .service-hero nav a{text-decoration:underline;text-underline-offset:4px}
 .service-hero .lede{max-width:62ch}
