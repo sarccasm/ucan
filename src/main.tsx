@@ -1,7 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import Story from './Story'
-import DoorEntrance from './DoorEntrance'
 import { HeroMotion, BriefTransition } from './VisualMotion'
 import { Brief } from './components'
 import { useReducedMotion, useSiteMotion } from './siteMotion'
@@ -108,7 +107,6 @@ function MobileBriefLink() {
 
 function App() {
   const root = useRef<HTMLDivElement>(null)
-  const [showIntro] = useState(() => !location.hash || location.hash === "#top")
   const [improvement, setImprovement] = useState("")
   const reduced = useReducedMotion()
   useSiteMotion(root,reduced)
@@ -120,7 +118,6 @@ function App() {
   },[])
   return <div id="top" ref={root}>
     <a className="skip" href="#main">{text.skip}</a>
-    {showIntro && <DoorEntrance {...{uk,reduced}} />}
     <div className="site-landing">
     <Header />
     <main id="main" tabIndex={-1}>
@@ -128,10 +125,11 @@ function App() {
         <HeroMotion reduced={reduced} />
         <div className="hero-copy shell">
           <p className="eyebrow">{uk ? 'Цифровий партнер для бізнесу' : 'Digital systems partner'}</p>
-          <h1>{(uk ? ['Від сайту до', 'робочої системи'] : ['From a website', 'to a workflow']).map(line => <span className="hero-line" key={line}><span>{line}</span></span>)}</h1>
+          <h1>{(uk ? ['Сайти, боти й CRM', 'в одній системі'] : ['Websites, bots and CRM', 'in one system']).map(line => <span className="hero-line" key={line}><span>{line}</span></span>)}</h1>
           <p className="lede">{uk ? 'Створюємо сайти, Telegram-ботів і CRM-інтеграції, щоб заявки одразу потрапляли до команди.' : 'We build websites, Telegram bots and CRM integrations so new enquiries reach the right people.'}</p>
           <div className="hero-actions">
             <a className="button" href="#contacts">{uk ? 'Підготувати бриф' : 'Prepare a brief'}</a>
+            <a href="#demo">{uk ? 'Подивитися, як це працює' : 'See how it works'}</a>
           </div>
         </div>
       </section>
