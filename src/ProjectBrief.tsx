@@ -17,6 +17,7 @@ export default function ProjectBrief({uk,description,setDescription}:{
   const [status,setStatus]=useState<'idle'|'sending'|'preview'|'sent'|'failed'>('idle')
   const [selected,setSelected]=useState<string[]>([])
   const [serviceError,setServiceError]=useState(false)
+  const [deadline,setDeadline]=useState('')
   const t=(ua:string,en:string)=>uk?ua:en
 
   async function submit(event:FormEvent<HTMLFormElement>){
@@ -90,7 +91,15 @@ export default function ProjectBrief({uk,description,setDescription}:{
           </fieldset>
           <label data-brief-field>{t('Розкажіть про проєкт','Describe the project')}<textarea name="description" rows={4} required maxLength={1500} value={description} onChange={event=>setDescription(event.target.value)} placeholder={t('Що потрібно зробити і якого результату очікуєте?','What would you like to build or improve?')}/></label>
           <div className="project-grid" data-brief-field>
-            <label>{t('Бажаний дедлайн','Target deadline')}<input name="deadline" type="date"/></label>
+            <label>{t('Бажаний дедлайн','Target deadline')}
+              <span className="deadline-field" data-filled={Boolean(deadline)}>
+                <span aria-hidden="true">{deadline
+                  ? deadline.split('-').reverse().join(uk?'.':'/')
+                  : t('Оберіть дату','Choose a date')}</span>
+                <i aria-hidden="true"/>
+                <input name="deadline" type="date" value={deadline} onChange={event=>setDeadline(event.target.value)}/>
+              </span>
+            </label>
             <label>{t('Посилання на референси','Reference links')}<textarea name="references" rows={2} maxLength={700} placeholder="https://" onInput={event=>event.currentTarget.setCustomValidity('')}/></label>
           </div>
         </fieldset>
