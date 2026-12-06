@@ -15,7 +15,6 @@ const servicePage = document.body.dataset.service
 const home = uk ? './uk.html' : './'
 const prefix = servicePage ? home : ''
 const navigation = [
-  ['demo', uk ? 'Демо' : 'Demo'],
   ['approach', text.nav[2]], ['contacts', text.nav[3]],
 ]
 const languageURL = servicePage ? serviceURL(servicePage,!uk) : uk ? './' : './uk.html'
