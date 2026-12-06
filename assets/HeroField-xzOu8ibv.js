@@ -1,4 +1,4 @@
-import{a as e,n as t,t as n}from"./jsx-runtime-C7CziBXW.js";import{a as r,ft as i,rt as a,t as o}from"./react-three-fiber.esm-BsxV2PZn.js";var s=e(t(),1),c=n(),l=`
+import{a as e,n as t,t as n}from"./jsx-runtime-C7CziBXW.js";import{a as r,ft as i,rt as a,t as o}from"./react-three-fiber.esm-DxQNJFvC.js";var s=e(t(),1),c=n(),l=`
   uniform float time;
   uniform float scroll;
   uniform float energy;
