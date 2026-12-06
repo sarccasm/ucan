@@ -570,12 +570,7 @@ a.service-entry:hover{background:radial-gradient(circle at var(--highlight-x,50%
 .work-details a{justify-self:start;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:760px){.work-case{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.work-mockup{transition:none}}
-.commercial-price{color:#203caa;font-size:1rem}
 .bento-support-row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
-.bento-support-row>span{color:#465571;font-size:.9rem}
-.service-rates{margin-block:24px;max-width:760px;border-top:1px solid var(--line)}
-.service-rates>div{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 18px;padding-block:12px;border-bottom:1px solid var(--line)}
-.service-rates dd{font-weight:800;color:#203caa;white-space:nowrap}
 .commercial-footer{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:20px 35px;align-items:start}
 .commercial-footer nav{display:grid;justify-items:start}
 .commercial-footer nav a,.contact-telegram,.brief-telegram{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}

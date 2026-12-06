@@ -2,7 +2,6 @@ import { useState, type MouseEvent } from 'react'
 import routes from './serviceRoutes.json'
 import { offerings } from './offerings'
 import ServicePreview from './ServicePreview'
-import { money, startingPrice, startingPrices } from './commercial'
 
 const groups=[[0,1],[2,3],[4],[5,1]]
 const packageIds=['web','telegram','crm','support']
@@ -34,16 +33,16 @@ export function Services({uk}:{uk:boolean}){
       </div>
       <div className="service-bento">
         {[...routes.slice(0,3).map((service,i)=>({
-          kind:service.slug, slug:service.slug, title:i===2?'CRM':uk?service.uk:service.en, copy:words.items[groups[i][0]][1],
+          kind:service.slug, slug:service.slug, title:i===2?'CRM':uk?service.uk:service.en, copy:i===1?select(uk,'Робимо Telegram-ботів для заявок і ботів зі ШІ. ШІ-бот відповідає на типові запитання за вашими матеріалами, уточнює потребу й передає звернення команді.','We build Telegram bots for enquiries and AI-powered bots. An AI bot answers common questions from your materials, asks follow-up questions and passes the enquiry to your team.'):words.items[groups[i][0]][1],
         })),{
           kind:'automation',slug:'crm',title:select(uk,'Автоматизація','Automation'),
           copy:select(uk,'Комплексне впровадження CRM з автоматизацією. Заявки потрапляють до відповідальних, а система створює завдання й нагадування.','Full CRM rollout with automation. Route enquiries to owners and create tasks and reminders automatically.'),
         }].map(({kind,slug,title,copy})=><article className="service-entry bento-tile" key={kind} onMouseMove={hover}>
           <ServicePreview kind={kind} uk={uk}/>
-          <div className="bento-copy"><h3>{title}</h3><strong className="commercial-price">{startingPrice(kind as keyof typeof startingPrices,uk)}</strong><p>{copy}</p>
+          <div className="bento-copy"><h3>{title}</h3><p>{copy}</p>
           <a href={serviceURL(slug,uk)+(kind==='automation'?'#crm-automation':'')} aria-label={select(uk,`Деталі послуги «${title}»`,`${title} service details`)}>{select(uk,'Деталі послуги','Service details')}</a></div>
         </article>)}
-        <div className="bento-support-row"><a className="bento-support" href={serviceURL('support',uk)}>{uk?routes[3].uk:routes[3].en}</a> <span>{startingPrice('support',uk)}</span></div>
+        <div className="bento-support-row"><a className="bento-support" href={serviceURL('support',uk)}>{uk?routes[3].uk:routes[3].en}</a></div>
       </div>
     </div>
   </section>
@@ -56,15 +55,9 @@ export function ServiceDetail({slug,uk}:{slug:string;uk:boolean}){
   const words=uk?offerings.uk:offerings.en
   const title=uk?service.uk:service.en
   const details=groups[index]
-  const rates = [
-    [[3000,'Стандартний сайт','Standard website'],[600,'Домен .cv.ua на перший рік','.cv.ua domain for the first year']],
-    [[5000,'Бот для отримання заявок із сайту','Website enquiry bot'],[10000,'Бот зі ШІ','AI-powered bot']],
-    [[5000,'Базове налаштування CRM','Basic CRM setup'],[3000,'Інтеграція сайту з CRM','Website-to-CRM integration'],[5000,'Інтеграція Telegram-бота з CRM','Telegram bot-to-CRM integration'],[15000,'Комплексне впровадження з автоматизацією','Full rollout with automation']],
-    [[1299,'Супровід сайту за місяць','Monthly website support'],[799,'Супровід звичайного Telegram-бота за місяць','Monthly standard bot support'],[1499,'Супровід бота зі ШІ за місяць','Monthly AI bot support'],[1499,'Супровід CRM за місяць','Monthly CRM support']],
-  ][index] as [number,string,string][]
   const detailIntro=[
     select(uk,'Погоджуємо структуру й потрібні функції, створюємо адаптивний сайт і допомагаємо з запуском. Форму заявки можна під’єднати до Telegram або CRM.','We agree the structure and features, build a responsive site and help you launch. Your enquiry form can connect to Telegram or your CRM.'),
-    select(uk,'Бот передає заявки до робочого чату. Якщо потрібно, він уточнює деталі, відповідає за вашими матеріалами або створює запис у CRM.','The bot sends enquiries to your team chat. It can also collect more details, answer from your approved materials or create a CRM record.'),
+    select(uk,'Розробляємо Telegram-ботів для приймання заявок і ШІ-ботів для спілкування з клієнтами. Бот зі ШІ може відповідати за вашими матеріалами, уточнювати деталі й передавати діалог команді. За потреби підключаємо CRM.','We build Telegram bots for enquiries and AI-powered bots for customer conversations. An AI bot can answer from your approved materials, collect details and hand the conversation to your team. We can also connect it to your CRM.'),
     words.items[4][1],
     select(uk,'Допомагаємо запустити сайт і підтримувати його в роботі. Погоджені правки в перші 14 днів після запуску включені.','We help launch your website and keep it running. Revisions within the agreed scope are included for the first 14 days after launch.'),
   ][index]
@@ -77,9 +70,7 @@ export function ServiceDetail({slug,uk}:{slug:string;uk:boolean}){
     <section className="shell block-pad" aria-labelledby="service-includes" id={index===2?'crm-automation':undefined}>
       <h2 id="service-includes">{select(uk,'Що включає напрям','What this service covers')}</h2>
       {details.length>1&&<div className="service-catalog">{details.map(item=><article className="service-entry" key={item}><h3>{words.items[item][0]}</h3><p>{words.items[item][1]}</p></article>)}</div>}
-      <dl className="service-rates">{rates.map(([amount,ua,en],rateIndex)=><div key={ua}><dt>{select(uk,ua,en)}</dt><dd>
-        {(index===2||index===1&&rateIndex===1||index===3&&rateIndex===3)&&select(uk,'Від ','From ')}{money(amount,uk)}
-      </dd></div>)}</dl>
+      {index===2&&<p>{select(uk,'Автоматизуємо розподіл заявок за вашими правилами. CRM призначає відповідального, створює завдання й нагадує про наступний крок.','We automate enquiry routing using your rules. The CRM assigns an owner, creates tasks and reminds the team of the next step.')}</p>}
       <p className="business-note">{words.terms}</p>
     </section>
   </>
