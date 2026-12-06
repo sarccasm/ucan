@@ -304,3 +304,10 @@ html:has(.nav-drawer[open]),body:has(.nav-drawer[open]){overflow:hidden;overscro
 .passage-cue{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:8px 14px;background:#3157ff;color:#fff;font-size:.84rem;font-weight:800;letter-spacing:.02em}
 @media(max-width:680px){.passage[data-active=true]{height:280svh}}
 .passage-cue{opacity:clamp(0,calc(1 - 6 * var(--passage-progress,0)),1)}
+
+.ecosystem-controls{position:absolute;z-index:2;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px;width:max-content;max-width:calc(100% - 24px);padding:5px;background:#10182fed;border:1px solid #7b97d55c;border-radius:8px;visibility:hidden;opacity:0;transition:opacity .2s,color .2s}
+.passage[data-ecosystem] .ecosystem-controls{visibility:visible;opacity:1}
+.ecosystem-controls button{background:transparent;color:#f0f4ff;border:0;padding:.65rem .8rem;border-radius:4px;min-height:44px;font-weight:700;font-size:.83rem;cursor:pointer}
+.ecosystem-controls button:hover,.ecosystem-controls button[aria-pressed=true]{background:#3157ff}
+.ecosystem-controls button:focus-visible{outline:2px solid white;outline-offset:-2px}
+.ecosystem-status{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);min-width:max-content;padding:5px 10px;border-radius:4px;background:#10182fed;color:#f0f4ff;font-size:.78rem}.ecosystem-status:empty{display:none}

@@ -11,6 +11,12 @@ class PassageBoundary extends Component<{children:ReactNode;onFail:()=>void},{fa
 
 export default function DoorEntrance({uk,reduced}:{uk:boolean;reduced:boolean}){
   const track=useRef<HTMLElement>(null)
+  const selection=useRef<{stage:number;id:number}|null>(null)
+  const [selected,setSelected]=useState(-1)
+  const onSelect=useCallback((stage:number)=>{
+    selection.current={stage,id:(selection.current?.id??0)+1}
+    setSelected(stage)
+  },[])
   const [supported,setSupported]=useState(false)
   const [ready,setReady]=useState(false)
   const onReady=useCallback(()=>setReady(true),[])
@@ -28,11 +34,16 @@ export default function DoorEntrance({uk,reduced}:{uk:boolean;reduced:boolean}){
     <div className="passage-screen">
       <div className="passage-canvas" aria-hidden="true">{supported&&!reduced&&
         <PassageBoundary onFail={onFail}><Suspense fallback={null}>
-          <PassageScene {...{track,onReady,onFail}}/>
+          <PassageScene {...{track,onReady,onFail,uk,selection,onSelect}}/>
         </Suspense></PassageBoundary>}
       </div>
       <span className="passage-wordmark" aria-hidden="true">UCAN</span>
       {supported&&!reduced&&<p className="passage-cue">{uk?'Гортайте вниз':'Scroll to enter'}</p>}
+      {ready&&!reduced&&<div className="ecosystem-controls" role="group" aria-label={uk?'Демонстрація шляху заявки':'Enquiry journey demo'}>
+        <span className="ecosystem-status" role="status" data-ecosystem-status/>
+        {(uk?['Надіслати заявку','Telegram','CRM']:['Send enquiry','Telegram','CRM']).map((label,index)=>
+          <button key={label} type="button" aria-pressed={selected===index} onClick={()=>onSelect(index)}>{label}</button>)}
+      </div>}
       <div className="passage-reveal" aria-hidden="true"/>
     </div>
   </section>

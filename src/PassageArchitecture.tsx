@@ -128,17 +128,18 @@ export function StairArchitecture({ hinge }: { hinge:RefObject<Group|null> }) {
 
 export function GalleryArchitecture() {
   return <>
-    <Block at={[0,LANDING+1.82,-10.8]} size={[5,3.64,.22]}><Concrete color="#dddeda"/></Block>
+    <Block at={[0,LANDING+1.82,-14.20]} size={[5,3.64,.22]}><Concrete color="#aeb8ca"/></Block>
     {[-1,1].map(side=><group key={side}>
-      <Block at={[side*2.16,LANDING+1.8,-8.67]} size={[.25,3.6,4.7]}><Concrete color="#c9cbc9"/></Block>
-      <Block at={[side*1.85,LANDING+.005,-8.65]} size={[.052,.01,4.05]}>
+      <Block at={[side*2.27,LANDING+1.8,-10.35]} size={[.25,3.6,7.85]}><Concrete color="#bec6d1"/></Block>
+      <Block at={[side*1.98,LANDING+.005,-10.24]} size={[.052,.01,7.18]}>
         <meshStandardMaterial color="#45494f" roughness={.65}/>
       </Block>
-      <Block at={[side*1.85,LANDING+.011,-8.65]} size={[.012,.004,4.01]}>
+      <Block at={[side*1.98,LANDING+.011,-10.24]} size={[.012,.004,7.14]}>
         <meshStandardMaterial color="#3157ff" emissive="#3157ff" emissiveIntensity={.87} roughness={.55}/>
       </Block>
     </group>)}
-    <Block at={[0,LANDING+3.55,-8.58]} size={[4.45,.18,4.7]}><Concrete color="#c8cac7"/></Block>
-    <RecessedLight x={0} y={LANDING+3.453} z={-8.52} length={3.38}/>
+    <Block at={[0,LANDING-.12,-10.95]} size={[4.56,.24,6.52]}><Concrete color="#b8c1d0" roughness={.58}/></Block>
+    <Block at={[0,LANDING+3.55,-10.35]} size={[4.55,.18,7.85]}><Concrete color="#c8cac7"/></Block>
+    <RecessedLight x={0} y={LANDING+3.453} z={-10.25} length={7.14}/>
   </>
 }

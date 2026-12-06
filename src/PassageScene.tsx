@@ -1,78 +1,33 @@
 import { Environment, Lightformer } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
-import { Group, MathUtils, Path, PointLight, Shape } from 'three'
+import { Group, MathUtils, PointLight } from 'three'
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js'
 import gsap from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
 import { isSmoothScrollActive } from './siteMotion'
 import { LANDING, passagePose } from './passageMotion'
 
+import { EcosystemGallery } from './EcosystemGallery'
 import { GalleryArchitecture, StairArchitecture } from './PassageArchitecture'
 import { PassageAtmosphere, PassageVolume } from './PassageAtmosphere'
 
 gsap.registerPlugin(ScrollTrigger)
 RectAreaLightUniformsLib.init()
 
-type Props={track:RefObject<HTMLElement|null>;onReady:()=>void;onFail:()=>void}
-
-function outline(path: Path, points: number[][]) {
-  path.moveTo(points[0][0], points[0][1])
-  for (const [x,y] of points.slice(1)) path.lineTo(x,y)
-  path.closePath()
+type Props={
+  track:RefObject<HTMLElement|null>
+  onReady:()=>void
+  onFail:()=>void
+  uk:boolean
+  selection:RefObject<{stage:number;id:number}|null>
+  onSelect:(stage:number)=>void
 }
 
-function GalleryWordmark() {
-  const letters = useMemo(() => {
-    const u = new Shape()
-    u.moveTo(0,1)
-    u.lineTo(.23,1)
-    u.lineTo(.23,.36)
-    u.quadraticCurveTo(.23,.20,.41,.20)
-    u.quadraticCurveTo(.59,.20,.59,.36)
-    u.lineTo(.59,1)
-    u.lineTo(.82,1)
-    u.lineTo(.82,.36)
-    u.quadraticCurveTo(.82,0,.41,0)
-    u.quadraticCurveTo(0,0,0,.36)
-    u.closePath()
-
-    const c = new Shape()
-    c.moveTo(.85,.72)
-    c.lineTo(.61,.72)
-    c.quadraticCurveTo(.57,.82,.43,.82)
-    c.quadraticCurveTo(.23,.82,.23,.50)
-    c.quadraticCurveTo(.23,.18,.43,.18)
-    c.quadraticCurveTo(.58,.18,.62,.31)
-    c.lineTo(.86,.31)
-    c.quadraticCurveTo(.8,0,.43,0)
-    c.quadraticCurveTo(0,0,0,.50)
-    c.quadraticCurveTo(0,1,.43,1)
-    c.quadraticCurveTo(.79,1,.85,.72)
-    c.closePath()
-
-    const a = new Shape()
-    outline(a, [[0,0],[.34,1],[.64,1],[.98,0],[.73,0],[.66,.22],[.31,.22],[.24,0]])
-    const counter = new Path()
-    outline(counter, [[.37,.41],[.60,.41],[.485,.79]])
-    a.holes.push(counter)
-
-    const n = new Shape()
-    outline(n, [[0,0],[0,1],[.23,1],[.62,.39],[.62,1],[.85,1],[.85,0],[.62,0],[.23,.61],[.23,0]])
-    return [u,c,a,n]
-  },[])
-  const positions = [0,.90,1.79,2.83]
-  return <group position={[-.92,LANDING+1.43,-10.66]} scale={.5}>
-    {letters.map((letter,i)=><mesh key={i} position={[positions[i],0,0]} castShadow receiveShadow>
-      <extrudeGeometry args={[letter,{depth:.11,bevelEnabled:true,bevelSegments:2,bevelSize:.012,bevelThickness:.012,curveSegments:10}]}/>
-      <meshStandardMaterial color="#222b44" metalness={.26} roughness={.44}/>
-    </mesh>)}
-  </group>
-}
-
-function StairHall({track,onReady,onFail,compact}:Props & {compact:boolean}){
+function StairHall({track,onReady,onFail,compact,uk,selection,onSelect}:Props & {compact:boolean}){
   const {camera,gl,invalidate}=useThree()
   const hinge=useRef<Group>(null)
+  const galleryProgress=useRef(0)
   const room=useRef<PointLight>(null)
   const volume=useMemo(()=>new PassageVolume(),[])
   useEffect(()=>()=>volume.dispose(),[volume])
@@ -100,6 +55,7 @@ function StairHall({track,onReady,onFail,compact}:Props & {compact:boolean}){
     gl.shadowMap.autoUpdate=false
     function render(next:number){
       progress=next
+      galleryProgress.current=next
       const pose=passagePose(next,camera.position,camera.quaternion,cursorX,cursorY)
       camera.updateMatrixWorld()
       volume.inverseViewProjection.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
@@ -155,9 +111,10 @@ function StairHall({track,onReady,onFail,compact}:Props & {compact:boolean}){
   return <>
     <StairArchitecture hinge={hinge}/>
     <GalleryArchitecture/>
-    <GalleryWordmark/>
+    <EcosystemGallery section={track} progress={galleryProgress} {...{compact,uk,selection,onSelect}}/>
     <pointLight ref={room} position={[0,LANDING+2.25,-7.92]} intensity={1} color="#3157ff" distance={8}/>
-    <rectAreaLight position={[0,LANDING+3.42,-8.52]} rotation={[-Math.PI/2,0,0]} width={.17} height={3.38} intensity={10} color="#f6f0e8"/>
+    <rectAreaLight position={[0,LANDING+3.42,-8.52]} rotation={[-Math.PI/2,0,0]} width={.17} height={3.38} intensity={6} color="#e0e8ff"/>
+    <rectAreaLight position={[0,LANDING+2.96,-11.8]} rotation={[-Math.PI/2,0,0]} width={3.6} height={1.55} intensity={2.7} color="#d6e2ff"/>
     <PassageAtmosphere volume={volume} compact={compact}/>
   </>
 }
