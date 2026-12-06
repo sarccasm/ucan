@@ -580,3 +580,7 @@ a.service-entry:hover{background:radial-gradient(circle at var(--highlight-x,50%
 .selected-work .work-case+.work-case{margin-top:clamp(32px,6vw,76px)}
 .work-live-preview:hover .work-mockup{border-color:#a9baff}
 @media(max-width:650px){.commercial-footer{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ .story-web .story-web-action{display:none}
+ .story .chapter-copy h3{line-height:1.08;letter-spacing:-.045em;overflow-wrap:normal;text-wrap:balance}
+}

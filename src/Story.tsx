@@ -35,7 +35,7 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
       <div className="shell story-grid">
         <div className="chapter-copy" data-reveal>
           <p className="eyebrow">{t.labels[0]}</p><h3>{t.titles[0]}</h3><p>{t.detail[0]}</p>
-          <a href="#chapter-2" className="button" onClick={()=>setStep(1)}>{step===0?t.send:t.next}</a>
+          <a href="#chapter-2" className="button story-web-action" onClick={()=>setStep(1)}>{step===0?t.send:t.next}</a>
         </div>
         <div className="chapter-visual web-visual">
           <div className="web-orbit" aria-hidden="true"><i/><i/><i/></div>
@@ -44,7 +44,7 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
             <div className="window-body">
               <p>{t.sample}</p><strong>{t.item}</strong>
               <span data-enquiry>{t.name}</span><span>{t.request}</span>
-              <a className="button" href="#chapter-2" onClick={()=>setStep(1)}>{t.send}</a>
+              <a className="button" href="#chapter-2" onClick={()=>setStep(1)}>{step===0?t.send:t.next}</a>
             </div>
           </div>
         </div>
@@ -55,7 +55,7 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
       <div className="shell story-grid">
         <div className="chapter-copy" data-reveal>
           <p className="eyebrow">{t.labels[1]}</p><h3>{t.titles[1]}</h3><p>{t.detail[1]}</p>
-          <a className="button" href="#chapter-3" onClick={()=>setStep(step===0?0:2)}>{step>0?t.forward:t.labels[2]}</a>
+          <a className="button" href="#chapter-3" onClick={()=>setStep(step===0?0:2)}>{step>0?t.forward:uk?'Переглянути приклад у CRM':'See the CRM preview'}</a>
         </div>
         <div className="chapter-visual bot-visual">
           <div className="bot-rings" aria-hidden="true"><i/><i/><i/></div>
