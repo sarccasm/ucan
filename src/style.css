@@ -345,3 +345,27 @@ html:has(.nav-drawer[open]),body:has(.nav-drawer[open]){overflow:hidden;overscro
 .site-landing[data-passage-logo]:not([data-hero-content]){pointer-events:none}
 @media(max-width:900px){.site-landing{--masthead:70px}}
 @media(max-width:680px){.site-landing{--hero-art-opacity:.78}}
+
+/* The three stages share one surface and a continuous enquiry route. */
+.story{position:relative;isolation:isolate;background:var(--story-tone,#f5f5f2)}
+.story-heading,.story-chapter{position:relative;z-index:1}
+.story-bot{background:transparent;color:#131e42}
+.story-bot .chapter-copy>p:not(.eyebrow){color:#444a5b}
+.story-links a[aria-current=step]{background:#182747;border-color:#182747;color:#fff}
+.story-links a[aria-current=step]:hover{border-color:#3157ff}
+.web-orbit,.bot-rings{opacity:.25;scale:1.06}
+.web-window,.bot-phone,.crm-window{
+  translate:var(--cursor-x,0px) calc(var(--cursor-y,0px) + var(--scene-depth,0px));
+  transition:translate .28s cubic-bezier(.2,.72,.2,1),transform .28s cubic-bezier(.2,.72,.2,1)
+}
+.journey-flow{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.journey-route{position:absolute;left:0;top:0;width:0;height:1px;transform-origin:0 50%;background:#3157ff21}
+.journey-route::before{content:'';position:absolute;inset:0;background:#3157ff88;transform-origin:left;transform:scaleX(var(--route-fill,0))}
+.journey-packet{position:absolute;top:0;left:0;translate:-50% -50%;opacity:0;display:flex;align-items:center;gap:8px;padding:9px 13px;background:#f4f7ff;border:1px solid #8ca4ff;border-radius:5px;box-shadow:0 6px 24px #152b6d2b;color:#142443;font-size:.77rem;font-weight:800;white-space:nowrap}
+.journey-packet i{width:7px;height:7px;background:#3157ff;border-radius:50%}
+.bot-message [data-enquiry]{box-shadow:inset 2px 0 #3157ff;background:color-mix(in srgb,#8eacff calc(36%*var(--receipt-bot,0)),transparent);padding-inline:6px}
+.crm-window [data-enquiry]{background:color-mix(in srgb,#74a899 calc(33%*var(--receipt-crm,0)),transparent);padding-inline:6px}
+.story[data-step="2"] .crm-window [data-enquiry]{box-shadow:inset 2px 0 #418778}
+.motion-mask-line-mask{overflow:clip}
+@media(prefers-reduced-motion:reduce){.journey-flow{display:none}.web-window,.bot-phone,.crm-window{translate:none;transition:none}}
+.chapter-copy h3{font-size:clamp(2rem,3.45vw,4.65rem);overflow-wrap:anywhere}.motion-mask-line-mask{overflow-clip-margin:1px}

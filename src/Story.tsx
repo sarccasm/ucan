@@ -21,7 +21,11 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
     next:'See it in Telegram', done:'Add workflow to brief', again:'Start again',
     goal:'Connect a website form, Telegram and CRM so each enquiry gets an owner.',
   }
-  return <section id="demo" tabIndex={-1} className="story">
+  return <section id="demo" tabIndex={-1} className="story" data-step={step}>
+    <div className="journey-flow" aria-hidden="true">
+      <i className="journey-route"/><i className="journey-route"/>
+      <div className="journey-packet"><i/>{t.name}</div>
+    </div>
     <header className="story-heading shell" data-reveal>
       <h2>{t.headline}</h2>
       <nav className="story-links" aria-label={uk?'Етапи демо':'Demo chapters'}>
@@ -41,7 +45,7 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
             <div className="window-bar"><i/><i/><i/><span>UCAN</span></div>
             <div className="window-body">
               <p>{t.sample}</p><strong>{t.item}</strong>
-              <span>{t.name}</span><span>{t.request}</span>
+              <span data-enquiry>{t.name}</span><span>{t.request}</span>
               <a className="button" href="#chapter-2" onClick={()=>setStep(1)}>{t.send}</a>
             </div>
           </div>
@@ -61,7 +65,7 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
             <div className="phone-top">Telegram</div>
             <div className="bot-message" aria-live="polite">
               <p>{step>0?t.received:t.awaiting}</p>
-              <strong>{t.name}</strong><span>{t.request}</span>
+              <strong data-enquiry>{t.name}</strong><span>{t.request}</span>
             </div>
             <div className="phone-track" aria-hidden="true"><i/><i/><i/></div>
           </div>
@@ -80,7 +84,7 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
           <div className="crm-grid" aria-hidden="true"/>
           <div className="crm-window">
             <div className="crm-bar"><span>CRM</span><span aria-live="polite">{step===2?t.received:t.awaiting}</span></div>
-            <strong>{t.item}</strong>
+            <strong data-enquiry>{t.item}</strong>
             <dl><div><dt>{t.owner}</dt><dd>{t.manager}</dd></div><div><dt>{t.task}</dt><dd>{t.followup}</dd></div></dl>
           </div>
         </div>

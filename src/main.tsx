@@ -112,6 +112,12 @@ function App() {
   const [improvement, setImprovement] = useState("")
   const reduced = useReducedMotion()
   useSiteMotion(root,reduced)
+  useEffect(()=>{
+    const target=document.getElementById(location.hash.slice(1))
+    if(!target||target.id==='top')return
+    const frame=requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}))
+    return ()=>cancelAnimationFrame(frame)
+  },[])
   return <div id="top" ref={root}>
     <a className="skip" href="#main">{text.skip}</a>
     {showIntro && <DoorEntrance {...{uk,reduced}} />}

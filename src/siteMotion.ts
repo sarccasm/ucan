@@ -2,6 +2,7 @@ import { useEffect, useState, type RefObject } from 'react'
 import gsap from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import { installLandingMotion } from './landingMotion'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -27,27 +28,14 @@ export function useSiteMotion(root: RefObject<HTMLDivElement | null>, reduced: b
     pageLenis = lenis
     lenis?.on('scroll',ScrollTrigger.update)
     if (lenis) gsap.ticker.add(raf,false,true)
-    const context = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach(element => {
-        gsap.fromTo(element,{y:24,opacity:.65},{y:0,opacity:1,ease:'none',
-          scrollTrigger:{trigger:element,start:'top 98%',end:'top 76%',scrub:true}})
-      })
-      gsap.utils.toArray<HTMLElement>('.chapter-visual').forEach(scene => {
-        gsap.fromTo(scene,{clipPath:'inset(7% 4% round 24px)',scale:.97, y:24},{
-          clipPath:'inset(0% 0% round 2px)',scale:1,y:0,ease:'none',
-          scrollTrigger:{trigger:scene,start:'top 99%',end:'top 48%',scrub:true},
-        })
-        const art=scene.firstElementChild
-        if (art) gsap.fromTo(art,{yPercent:-10,rotation:-6},{yPercent:10,rotation:6,ease:'none',
-          scrollTrigger:{trigger:scene,start:'top bottom',end:'bottom top',scrub:true}})
-      })
-      gsap.fromTo('.transition-art',{scale:.64,rotation:-13},{scale:1.8,rotation:13,ease:'none',
-        scrollTrigger:{trigger:'.brief-transition',start:'top bottom',end:'bottom top',scrub:true}})
-      gsap.to('.architecture img',{yPercent:9,ease:'none',
+    const container=root.current
+    let clearLanding: (()=>void)|undefined
+    const context=gsap.context(()=>{
+      clearLanding=installLandingMotion(container)
+      gsap.fromTo('.architecture img',{yPercent:-3},{yPercent:5,ease:'none',
         scrollTrigger:{trigger:'.architecture',start:'top bottom',end:'bottom top',scrub:true}})
-
-    },root)
+    },container)
     document.fonts.ready.then(() => ScrollTrigger.refresh())
-    return () => { context.revert(); gsap.ticker.remove(raf); lenis?.destroy(); if(pageLenis===lenis)pageLenis=null }
+    return () => { clearLanding?.(); context.revert(); gsap.ticker.remove(raf); lenis?.destroy(); if(pageLenis===lenis)pageLenis=null }
   },[root,reduced])
 }
