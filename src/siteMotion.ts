@@ -28,13 +28,10 @@ export function useSiteMotion(root: RefObject<HTMLDivElement | null>, reduced: b
     lenis?.on('scroll',ScrollTrigger.update)
     if (lenis) gsap.ticker.add(raf,false,true)
     const context = gsap.context(() => {
-      gsap.from('.hero-line span',{yPercent:105,duration:1,stagger:.11,ease:'power4.out',clearProps:'transform'})
       gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach(element => {
         gsap.fromTo(element,{y:24,opacity:.65},{y:0,opacity:1,ease:'none',
           scrollTrigger:{trigger:element,start:'top 98%',end:'top 76%',scrub:true}})
       })
-      gsap.fromTo('.motion-hero .hero-art',{scale:.94},{scale:1.16,ease:'none',
-        scrollTrigger:{trigger:'.motion-hero',start:'top bottom',end:'bottom top',scrub:true}})
       gsap.utils.toArray<HTMLElement>('.chapter-visual').forEach(scene => {
         gsap.fromTo(scene,{clipPath:'inset(7% 4% round 24px)',scale:.97, y:24},{
           clipPath:'inset(0% 0% round 2px)',scale:1,y:0,ease:'none',

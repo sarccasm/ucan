@@ -37,14 +37,12 @@ export default function DoorEntrance({uk,reduced}:{uk:boolean;reduced:boolean}){
           <PassageScene {...{track,onReady,onFail,uk,selection,onSelect}}/>
         </Suspense></PassageBoundary>}
       </div>
-      <span className="passage-wordmark" aria-hidden="true">UCAN</span>
       {supported&&!reduced&&<p className="passage-cue">{uk?'Гортайте вниз':'Scroll to enter'}</p>}
       {ready&&!reduced&&<div className="ecosystem-controls" role="group" aria-label={uk?'Демонстрація шляху заявки':'Enquiry journey demo'}>
         <span className="ecosystem-status" role="status" data-ecosystem-status/>
         {(uk?['Надіслати заявку','Telegram','CRM']:['Send enquiry','Telegram','CRM']).map((label,index)=>
           <button key={label} type="button" aria-pressed={selected===index} onClick={()=>onSelect(index)}>{label}</button>)}
       </div>}
-      <div className="passage-reveal" aria-hidden="true"/>
     </div>
   </section>
 }

@@ -109,7 +109,7 @@ export function EcosystemGallery({section,progress,uk,compact,onSelect,selection
     const p=progress.current
     if(!group.current)return
     group.current.visible=p>.52
-    const showControls=p>.695&&p<.985
+    const showControls=p>.695&&p<.934
     if(showControls!==controlsVisible.current){
       section.current?.toggleAttribute('data-ecosystem',showControls)
       controlsVisible.current=showControls

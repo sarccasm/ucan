@@ -35,6 +35,7 @@ function Header() {
   const menuLabel = uk ? 'Меню' : 'Menu'
   const briefLabel = uk ? 'Підготувати бриф' : 'Prepare a brief'
   return <>
+    <div className="header-shell">
     <header className="shell header">
       <a href="#top" className="wordmark" aria-label={uk ? 'UCAN, на початок сторінки' : 'UCAN home'}>UCAN</a>
       <div className="header-tools flex items-center">
@@ -54,6 +55,7 @@ function Header() {
         {navigation.map(([id,label]) => <a key={id} href={`#${id}`} onClick={() => focusSection(id)}>{label}</a>)}
       </nav>
     </header>
+    </div>
     <dialog ref={drawer} id="mobile-menu" className="nav-drawer" aria-labelledby="mobile-menu-title"
       onClose={() => setOpen(false)} onClick={event => {
         if (event.target === event.currentTarget) drawer.current?.close()
@@ -113,6 +115,7 @@ function App() {
   return <div id="top" ref={root}>
     <a className="skip" href="#main">{text.skip}</a>
     {showIntro && <DoorEntrance {...{uk,reduced}} />}
+    <div className="site-landing">
     <Header />
     <main id="main" tabIndex={-1}>
       <section className="hero motion-hero">
@@ -160,6 +163,7 @@ function App() {
     <footer className="dark"><div className="shell footer flex items-center justify-between">
       <a href="#top" className="wordmark">UCAN</a><a href="#top">{uk ? 'На початок' : 'Back to top'}</a>
     </div></footer>
+    </div>
     <MobileBriefLink />
   </div>
 }

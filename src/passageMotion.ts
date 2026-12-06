@@ -54,6 +54,5 @@ export function passagePose(progress: number, position: Vector3, rotation: Quate
   return {
     angle: Math.PI/2 * opening,
     light: MathUtils.smootherstep(opening, .05, .98),
-    reveal: MathUtils.smootherstep(distance, .94, 1),
   }
 }

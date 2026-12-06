@@ -34,6 +34,9 @@ function StairHall({track,onReady,onFail,compact,uk,selection,onSelect}:Props & 
   useEffect(()=>{
     if(!track.current||!hinge.current||!room.current)return
     const section=track.current
+    const sibling=section.nextElementSibling
+    if(!(sibling instanceof HTMLElement))return
+    const landing=sibling
     const door=hinge.current
     const lamp=room.current
     let target=0
@@ -60,14 +63,25 @@ function StairHall({track,onReady,onFail,compact,uk,selection,onSelect}:Props & 
       camera.updateMatrixWorld()
       volume.inverseViewProjection.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
       volume.aperture.value=pose.light
+      volume.handoff.value=MathUtils.smootherstep(next,.875,.996)
       door.rotation.y=pose.angle
       lamp.intensity=1+pose.light*21
       if(Math.abs(pose.angle-previousAngle)>.001||pose.angle===0&&previousAngle!==0){
         gl.shadowMap.needsUpdate=true
         previousAngle=pose.angle
       }
-      section.style.setProperty('--passage-reveal',String(pose.reveal))
       section.style.setProperty('--passage-progress',String(next))
+      landing.style.setProperty('--hero-fade',String(MathUtils.smootherstep(next,.89,.997)))
+      landing.style.setProperty('--hero-art-in',String(MathUtils.smootherstep(next,.949,1)))
+      landing.style.setProperty('--hero-eyebrow',String(MathUtils.smootherstep(next,.898,.96)))
+      landing.style.setProperty('--hero-line-one',String(MathUtils.smootherstep(next,.904,.967)))
+      landing.style.setProperty('--hero-line-two',String(MathUtils.smootherstep(next,.918,.979)))
+      landing.style.setProperty('--hero-copy-in',String(MathUtils.smootherstep(next,.928,.984)))
+      landing.style.setProperty('--hero-actions-in',String(MathUtils.smootherstep(next,.946,.991)))
+      landing.style.setProperty('--hero-nav',String(MathUtils.smootherstep(next,.912,.975)))
+      landing.toggleAttribute('data-hero-content',next>.897)
+      landing.toggleAttribute('data-hero-controls',next>.951)
+      landing.toggleAttribute('data-hero-navigation',next>.924)
       invalidate()
     }
     const trigger=ScrollTrigger.create({
@@ -77,13 +91,20 @@ function StairHall({track,onReady,onFail,compact,uk,selection,onSelect}:Props & 
     })
     target=trigger.progress
     render(target)
+    function syncLanding(){
+      const offset=Math.max(0,trigger.end-trigger.scroll())
+      landing.style.setProperty('--hero-lift',target>.84 ? `-${offset}px` : '0px')
+      landing.toggleAttribute('data-passage-logo',offset>0)
+    }
+    syncLanding()
     function tick(_:number,deltaMs:number){
-      if(trigger.scroll()>trigger.end+window.innerHeight && progress===1)return
+      if(target===1&&progress===1&&!landing.hasAttribute('data-passage-logo'))return
+      syncLanding()
       const dt=Math.min(deltaMs/1000,.1)
       if(dt<=0)return
       const remaining=target-progress
       // Lenis already damps wheel input. Native scrolling uses this filter.
-      const next=isSmoothScrollActive()||Math.abs(remaining)<.0001
+      const next=isSmoothScrollActive()||Math.abs(remaining)<.0001||(target===1&&trigger.scroll()>trigger.end+16)
         ? target
         : MathUtils.damp(progress,target,19,dt)
       const nextX=MathUtils.damp(cursorX,pointerX,9,dt)
@@ -103,8 +124,14 @@ function StairHall({track,onReady,onFail,compact,uk,selection,onSelect}:Props & 
       screen?.removeEventListener('pointerleave',center)
       trigger.kill()
       gl.shadowMap.autoUpdate=oldAutoUpdate
-      section.style.removeProperty('--passage-reveal')
       section.style.removeProperty('--passage-progress')
+      landing.removeAttribute('data-passage-logo')
+      landing.removeAttribute('data-hero-content')
+      landing.removeAttribute('data-hero-controls')
+      landing.removeAttribute('data-hero-navigation')
+      for(const key of ['lift','fade','art-in','eyebrow','line-one','line-two','copy-in','actions-in','nav']){
+        landing.style.removeProperty('--hero-'+key)
+      }
     }
   },[camera,compact,gl,invalidate,onFail,onReady,track,volume])
 

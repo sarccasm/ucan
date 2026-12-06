@@ -9,9 +9,13 @@ uniform mat4 inverseViewProjection;
 uniform float aperture;
 uniform float portalZ;
 uniform float floorY;
+uniform float handoff;
 
 void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor) {
-  outputColor = inputColor;
+  // The distant room falls into navy first; nearer screens remain readable longer.
+  float spatialDepth = smoothstep(0.982, 0.997, depth);
+  float darkness = smoothstep(0.16 - spatialDepth * 0.16, 0.97 - spatialDepth * 0.24, handoff);
+  outputColor = vec4(mix(inputColor.rgb, vec3(0.005, 0.008, 0.019), darkness), inputColor.a);
   if (aperture < 0.001) return;
 
   vec4 nearPoint = inverseViewProjection * vec4(uv * 2.0 - 1.0, -1.0, 1.0);
@@ -46,18 +50,20 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     density += stride * across * vertical * reach;
   }
   float scatter = 1.0 - exp(-density * aperture * 0.26);
-  outputColor.rgb += vec3(0.047, 0.080, 0.20) * scatter;
+  outputColor.rgb += vec3(0.047, 0.080, 0.20) * scatter * (1.0 - darkness);
 }
 `
 
 export class PassageVolume extends Effect {
   readonly inverseViewProjection = new Matrix4()
   readonly aperture = new Uniform(0)
+  readonly handoff = new Uniform(0)
 
   constructor() {
     super('PassageVolume', scattering, { attributes: EffectAttribute.DEPTH })
     this.uniforms.set('inverseViewProjection', new Uniform(this.inverseViewProjection))
     this.uniforms.set('aperture', this.aperture)
+    this.uniforms.set('handoff', this.handoff)
     this.uniforms.set('portalZ', new Uniform(DOOR_Z))
     this.uniforms.set('floorY', new Uniform(LANDING))
   }
