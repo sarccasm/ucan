@@ -1,0 +1,16 @@
+UCAN — Project brief
+
+Business goal
+What would you like to accomplish?
+
+Current workflow
+What tools do you use today? Where does work slow down?
+
+Scope
+Which systems, teams or customer journeys are involved?
+
+Success
+What observable change would tell you the project worked?
+
+Timing
+Are there any dates or constraints we should know about?
