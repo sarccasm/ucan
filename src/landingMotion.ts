@@ -72,7 +72,9 @@ export function installLandingMotion(root: HTMLElement) {
   const media = gsap.matchMedia()
   if(story&&stage&&line&&signal&&chapters.length===3){
     const links=[...story.querySelectorAll('.story-links a')]
-    media.add('(min-width: 961px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)',()=>{
+    media.add('(min-height: 480px) and (prefers-reduced-motion: no-preference)',()=>{
+      const desktopStage=window.matchMedia('(min-width: 961px) and (min-height: 620px)')
+      const chapterOffset=()=>desktopStage.matches?'top 14%':`top ${stage.offsetHeight+parseFloat(getComputedStyle(stage).top)+12}px`
       const length=line.getTotalLength()
       const journey={progress:0}
       line.style.strokeDasharray=String(length)
@@ -88,7 +90,7 @@ export function installLandingMotion(root: HTMLElement) {
       }
       update()
       gsap.to(journey,{progress:1,ease:'none',onUpdate:update,scrollTrigger:{
-        trigger:chapters[0],start:'top 14%',endTrigger:chapters[2],end:'top 14%',scrub:.18,
+        trigger:chapters[0],start:chapterOffset,endTrigger:chapters[2],end:chapterOffset,scrub:.18,
       }})
       return ()=>links.forEach(link=>link.removeAttribute('aria-current'))
     })
