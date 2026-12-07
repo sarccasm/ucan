@@ -72,17 +72,15 @@ export function installLandingMotion(root: HTMLElement) {
   const media = gsap.matchMedia()
   if(story&&stage&&line&&signal&&chapters.length===3){
     const links=[...story.querySelectorAll('.story-links a')]
-    media.add('(min-height: 480px) and (prefers-reduced-motion: no-preference)',()=>{
-      const desktopStage=window.matchMedia('(min-width: 961px) and (min-height: 620px)')
-      const chapterOffset=()=>desktopStage.matches?'top 14%':`top ${stage.offsetHeight+parseFloat(getComputedStyle(stage).top)+12}px`
+    media.add('(min-width: 961px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)',()=>{
       const length=line.getTotalLength()
       const journey={progress:0}
-      line.style.strokeDasharray=String(length)
+      line.style.strokeDasharray='100'
       const update=()=>{
         const {progress}=journey
         const point=line.getPointAtLength(length*progress)
         const active=progress<.25?0:progress<.75?1:2
-        line.style.strokeDashoffset=String(length*(1-progress))
+        line.style.strokeDashoffset=String(100*(1-progress))
         signal.setAttribute('cx',String(point.x))
         signal.setAttribute('cy',String(point.y))
         stage.dataset.active=String(active)
@@ -90,9 +88,15 @@ export function installLandingMotion(root: HTMLElement) {
       }
       update()
       gsap.to(journey,{progress:1,ease:'none',onUpdate:update,scrollTrigger:{
-        trigger:chapters[0],start:chapterOffset,endTrigger:chapters[2],end:chapterOffset,scrub:.18,
+        trigger:chapters[0],start:'top 14%',endTrigger:chapters[2],end:'top 14%',scrub:.18,
       }})
-      return ()=>links.forEach(link=>link.removeAttribute('aria-current'))
+      return ()=>{
+        links.forEach(link=>link.removeAttribute('aria-current'))
+        line.removeAttribute('style')
+        signal.setAttribute('cx','48')
+        signal.setAttribute('cy','56')
+        stage.dataset.active='0'
+      }
     })
   }
 

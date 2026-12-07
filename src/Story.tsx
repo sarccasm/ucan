@@ -102,7 +102,7 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
       <div className="workflow-track">
         <svg viewBox="0 0 600 100" focusable="false">
           <path className="workflow-track-base" d="M48 56 C168 56 189 20 300 20 S444 56 552 56"/>
-          <path className="workflow-track-fill" d="M48 56 C168 56 189 20 300 20 S444 56 552 56"/>
+          <path pathLength="100" className="workflow-track-fill" d="M48 56 C168 56 189 20 300 20 S444 56 552 56"/>
           <circle className="workflow-signal" cx="48" cy="56" r="7"/>
         </svg>
         <div>{t.labels.map(label=><span key={label}>{label}</span>)}</div>
