@@ -604,17 +604,20 @@ a.service-entry:hover{background:radial-gradient(circle at var(--highlight-x,50%
  .story-workflow .workflow-panel>span{font-size:.69rem}
  .story-workflow .workflow-panel>strong{font-size:.83rem}
  .story-workflow .workflow-panel>p{display:none}
- .story-body .story-chapter:not(:first-child){display:none}
- .story-body:has(.story-chapter:target) .story-chapter:not(:target){display:none}
- .story-body .story-chapter:target{display:block}
+ .story{--inline-demo:1}
+ .story-chapters{display:grid}
+ .story .story-body .story-chapter{grid-area:1/1;visibility:hidden}
+ .story[data-chapter="0"] #chapter-1,.story[data-chapter="1"] #chapter-2,.story[data-chapter="2"] #chapter-3{visibility:visible}
+ .story-chapter:focus{outline:none}
+ .story[data-chapter="0"] .story-links a:nth-child(1),.story[data-chapter="1"] .story-links a:nth-child(2),.story[data-chapter="2"] .story-links a:nth-child(3){background:#111b34;color:#fff;border-color:#111b34}
  .story-body .workflow-track-fill{stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .35s}
  .story-body .workflow-signal{transition:transform .35s}
- .story-body:has(#chapter-2:target) .workflow-track-fill{stroke-dashoffset:50}
- .story-body:has(#chapter-2:target) .workflow-signal{transform:translate(252px,-36px)}
- .story-body:has(#chapter-3:target) .workflow-track-fill{stroke-dashoffset:0}
- .story-body:has(#chapter-3:target) .workflow-signal{transform:translateX(504px)}
- .story-body:has(#chapter-2:target,#chapter-3:target) .story-workflow [data-node="0"]{transform:scale(.95);opacity:.68;border-color:#4e6291;box-shadow:none}
- .story-body:has(#chapter-2:target) [data-node="1"],.story-body:has(#chapter-3:target) [data-node="2"]{transform:translateY(-5px);opacity:1;border-color:#8faaff}
+ .story[data-chapter="1"] .story-body .workflow-track-fill{stroke-dashoffset:50}
+ .story[data-chapter="1"] .story-body .workflow-signal{transform:translate(252px,-36px)}
+ .story[data-chapter="2"] .story-body .workflow-track-fill{stroke-dashoffset:0}
+ .story[data-chapter="2"] .story-body .workflow-signal{transform:translateX(504px)}
+ .story:not([data-chapter="0"]) .story-body .story-workflow [data-node="0"]{transform:scale(.95);opacity:.68;border-color:#4e6291;box-shadow:none}
+ .story[data-chapter="1"] .story-body [data-node="1"],.story[data-chapter="2"] .story-body [data-node="2"]{transform:translateY(-5px);opacity:1;border-color:#8faaff}
  .story-workflow .workflow-track svg{height:40px}
  .story-workflow .workflow-track>div{font-size:.75rem}
 }

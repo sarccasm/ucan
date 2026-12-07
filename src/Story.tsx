@@ -1,7 +1,16 @@
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 
 export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void}) {
   const [step,setStep]=useState(0)
+  const [chapter,setChapter]=useState(()=>location.hash==='#chapter-3'?2:location.hash==='#chapter-2'?1:0)
+  function switchChapter(event:MouseEvent<HTMLAnchorElement>,index:number){
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
+    const story=event.currentTarget.closest('.story')
+    if(!story || getComputedStyle(story).getPropertyValue('--inline-demo').trim()!=='1')return
+    event.preventDefault()
+    setChapter(index)
+    requestAnimationFrame(()=>document.getElementById('chapter-'+(index+1))?.focus({preventScroll:true}))
+  }
   const t=uk ? {
     labels:['Сайт','Telegram','CRM'], headline:'Одна заявка. Три системи.',
     titles:['Людина залишає заявку','Команда бачить повідомлення','Є відповідальний і наступний крок'],
@@ -21,21 +30,21 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
     next:'See it in Telegram', done:'Add workflow to brief',
     goal:'Connect a website form, Telegram and CRM so each enquiry gets an owner.',
   }
-  return <section id="demo" tabIndex={-1} className="story" data-step={step}>
+  return <section id="demo" tabIndex={-1} className="story" data-step={step} data-chapter={chapter}>
     <header className="story-heading shell" data-reveal>
       <div><p className="eyebrow">{uk?'Інтерактивне демо':'Interactive demo'}</p><h2>{t.headline}</h2></div>
       <nav className="story-links" aria-label={uk?'Етапи демо':'Demo chapters'}>
-        {t.labels.map((label,i)=><a key={label} href={`#chapter-${i+1}`}>{label}</a>)}
+        {t.labels.map((label,i)=><a key={label} href={`#chapter-${i+1}`} onClick={event=>switchChapter(event,i)}>{label}</a>)}
       </nav>
     </header>
 
     <div className="story-body shell">
     <div className="story-chapters">
-    <section id="chapter-1" className="story-chapter story-web">
+    <section id="chapter-1" tabIndex={-1} className="story-chapter story-web">
       <div className="shell story-grid">
         <div className="chapter-copy" data-reveal>
           <p className="eyebrow">{t.labels[0]}</p><h3>{t.titles[0]}</h3><p>{t.detail[0]}</p>
-          <a href="#chapter-2" className="button story-web-action" onClick={()=>setStep(1)}>{step===0?t.send:t.next}</a>
+          <a href="#chapter-2" className="button story-web-action" onClick={event=>{switchChapter(event,1);setStep(1)}}>{step===0?t.send:t.next}</a>
         </div>
         <div className="chapter-visual web-visual">
           <div className="web-orbit" aria-hidden="true"><i/><i/><i/></div>
@@ -44,18 +53,18 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
             <div className="window-body">
               <p>{t.sample}</p><strong>{t.item}</strong>
               <span data-enquiry>{t.name}</span><span>{t.request}</span>
-              <a className="button" href="#chapter-2" onClick={()=>setStep(1)}>{step===0?t.send:t.next}</a>
+              <a className="button" href="#chapter-2" onClick={event=>{switchChapter(event,1);setStep(1)}}>{step===0?t.send:t.next}</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="chapter-2" className="story-chapter story-bot">
+    <section id="chapter-2" tabIndex={-1} className="story-chapter story-bot">
       <div className="shell story-grid">
         <div className="chapter-copy" data-reveal>
           <p className="eyebrow">{t.labels[1]}</p><h3>{t.titles[1]}</h3><p>{t.detail[1]}</p>
-          <a className="button" href="#chapter-3" onClick={()=>setStep(step===0?0:2)}>{step>0?t.forward:uk?'Переглянути приклад у CRM':'See the CRM preview'}</a>
+          <a className="button" href="#chapter-3" onClick={event=>{switchChapter(event,2);setStep(step===0?0:2)}}>{step>0?t.forward:uk?'Переглянути приклад у CRM':'See the CRM preview'}</a>
         </div>
         <div className="chapter-visual bot-visual">
           <div className="bot-rings" aria-hidden="true"><i/><i/><i/></div>
@@ -71,7 +80,7 @@ export default function Story({uk,onPick}:{uk:boolean;onPick:(goal:string)=>void
       </div>
     </section>
 
-    <section id="chapter-3" className="story-chapter story-crm">
+    <section id="chapter-3" tabIndex={-1} className="story-chapter story-crm">
       <div className="shell story-grid">
         <div className="chapter-copy" data-reveal>
           <p className="eyebrow">{t.labels[2]}</p><h3>{t.titles[2]}</h3><p>{t.detail[2]}</p>
