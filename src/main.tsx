@@ -101,12 +101,20 @@ function App() {
   const [improvement,setImprovement]=useState(()=>selectedService?(uk?selectedService.uk:selectedService.en):'')
   const [briefServices,setBriefServices]=useState(initialService?[initialService]:[])
   const scopeNote=useRef('')
+  const demoNote=useRef('')
   function addScope(items:string,slugs:string[]){
     const previous=scopeNote.current
     const note=(uk?'Склад проєкту — ':'Project scope — ')+items
     scopeNote.current=note
     setImprovement(current=>[current.split('\n').filter(line=>line!==previous).join('\n').trim(),note].filter(Boolean).join('\n'))
     setBriefServices(slugs)
+  }
+  function addDemo(goal:string){
+    const previous=demoNote.current
+    const note=(uk?'Сценарій демо — ':'Demo workflow — ')+goal
+    demoNote.current=note
+    setImprovement(current=>[current.split('\n').filter(line=>line!==previous).join('\n').trim(),note].filter(Boolean).join('\n'))
+    setBriefServices(current=>[...new Set([...current,'web','telegram','crm'])])
   }
   const reduced = useReducedMotion()
   useSiteMotion(root,reduced)
@@ -137,7 +145,7 @@ function App() {
       <Services uk={uk}/>
       <WorkProcess uk={uk} reduced={reduced}/>
       <ScopeBuilder uk={uk} initial={initialService} onPick={addScope}/>
-      <Story uk={uk} onPick={setImprovement} />
+      <Story uk={uk} onPick={addDemo} />
       <SelectedWork uk={uk}/>
       <section id="about" tabIndex={-1} className="dark">
         <div className="shell block-pad intro grid">

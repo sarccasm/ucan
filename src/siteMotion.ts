@@ -7,7 +7,12 @@ import { installLandingMotion } from './landingMotion'
 gsap.registerPlugin(ScrollTrigger)
 
 let pageLenis: Lenis | null = null
-export const isSmoothScrollActive = () => pageLenis?.isScrolling === 'smooth' 
+export const isSmoothScrollActive = () => pageLenis?.isScrolling === 'smooth'
+
+export function scrollToAnchor(target: HTMLElement, offset = 0) {
+  if (pageLenis) pageLenis.scrollTo(target, { offset })
+  else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY + offset, behavior: 'smooth' })
+}
 
 export function useReducedMotion() {
   const [reduced,setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)

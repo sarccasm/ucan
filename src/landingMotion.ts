@@ -5,7 +5,11 @@ import SplitText from 'gsap/SplitText'
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
 export function installLandingMotion(root: HTMLElement) {
-  const headings = [...root.querySelectorAll<HTMLElement>('[data-reveal] h2,.chapter-copy h3,.service-hero h1')]
+  const desktopStory = matchMedia('(min-width: 961px) and (min-height: 620px)').matches
+  const headingSelector = desktopStory
+    ? '[data-reveal] h2,.chapter-copy h3,.service-hero h1'
+    : '[data-reveal] h2,.service-hero h1'
+  const headings = [...root.querySelectorAll<HTMLElement>(headingSelector)]
   const splits = headings.map(heading=>SplitText.create(heading,{
     type:'lines', mask:'lines', linesClass:'motion-line', autoSplit:true,
     onSplit: split=>gsap.fromTo(split.lines,{yPercent:96},{
@@ -16,7 +20,7 @@ export function installLandingMotion(root: HTMLElement) {
 
   const story = root.querySelector<HTMLElement>('.story')
   const chapters = gsap.utils.toArray<HTMLElement>('.story-chapter',story)
-  const surfaces = chapters.map(chapter=>chapter.querySelector<HTMLElement>('.chapter-visual')!)
+  const surfaces = chapters.map(chapter=>chapter.querySelector<HTMLElement>('.chapter-visual')).filter((item):item is HTMLElement=>Boolean(item))
   const desktop = matchMedia('(hover: hover) and (pointer: fine)')
   const pointers = new AbortController()
   const actions=[...root.querySelectorAll<HTMLElement>('.business-cta')]
@@ -67,35 +71,29 @@ export function installLandingMotion(root: HTMLElement) {
   })
 
   const stage = story?.querySelector<HTMLElement>('.story-workflow')
-  const line = stage?.querySelector<SVGPathElement>('.workflow-track-fill')
-  const signal = stage?.querySelector<SVGCircleElement>('.workflow-signal')
   const media = gsap.matchMedia()
-  if(story&&stage&&line&&signal&&chapters.length===3){
-    const links=[...story.querySelectorAll('.story-links a')]
+  if(story&&stage&&chapters.length===3){
     media.add('(min-width: 961px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)',()=>{
-      const length=line.getTotalLength()
       const journey={progress:0}
-      line.style.strokeDasharray='100'
+      const emit=(active:number)=>{
+        const next=String(active)
+        if(stage.dataset.active===next&&story.dataset.chapter===next)return
+        stage.dataset.active=next
+        story.dispatchEvent(new CustomEvent('demo-active',{detail:active}))
+      }
       const update=()=>{
         const {progress}=journey
-        const point=line.getPointAtLength(length*progress)
-        const active=progress<.25?0:progress<.75?1:2
-        line.style.strokeDashoffset=String(100*(1-progress))
-        signal.setAttribute('cx',String(point.x))
-        signal.setAttribute('cy',String(point.y))
-        stage.dataset.active=String(active)
-        links.forEach((link,index)=>index===active?link.setAttribute('aria-current','step'):link.removeAttribute('aria-current'))
+        const active=progress<.26?0:progress<.74?1:2
+        stage.style.setProperty('--route-progress',progress.toFixed(4))
+        emit(active)
       }
       update()
       gsap.to(journey,{progress:1,ease:'none',onUpdate:update,scrollTrigger:{
-        trigger:chapters[0],start:'top 14%',endTrigger:chapters[2],end:'top 14%',scrub:.18,
+        trigger:chapters[0],start:'top 16%',endTrigger:chapters[2],end:'top 16%',scrub:.14,
       }})
       return ()=>{
-        links.forEach(link=>link.removeAttribute('aria-current'))
-        line.removeAttribute('style')
-        signal.setAttribute('cx','48')
-        signal.setAttribute('cy','56')
-        stage.dataset.active='0'
+        stage.style.removeProperty('--route-progress')
+        stage.removeAttribute('data-active')
       }
     })
   }
@@ -124,6 +122,5 @@ export function installLandingMotion(root: HTMLElement) {
       surface.style.removeProperty('--cursor-y')
     })
     story?.removeAttribute('style')
-    story?.querySelectorAll('.story-links [aria-current]').forEach(link=>link.removeAttribute('aria-current'))
   }
 }
