@@ -114,28 +114,150 @@ export function ScopeBuilder({uk,onPick,initial}:{uk:boolean;onPick:(items:strin
   </section>
 }
 
+export function SystemComparison({uk}:{uk:boolean}){
+  const manual=uk
+    ? [
+        'Заявки падають у різні місця: форма сайту, особисті чати, пошта чи дзвінки.',
+        'Клієнт чекає годинами, поки хтось із команди помітить нове звернення.',
+        'Контакти й деталі переносяться вручну в таблицю або губляться в листуванні.',
+        'Немає призначеного відповідального й нагадування про наступний контакт.',
+      ]
+    : [
+        'Enquiries land across separate places: website forms, DMs, email and phone calls.',
+        'Customers wait hours until someone on the team spots the new message.',
+        'Contacts and notes are copied manually into spreadsheets or lost in chat threads.',
+        'No clear owner or scheduled reminder for the next follow-up step.',
+      ]
+  const connected=uk
+    ? [
+        'Сайт збирає чистий контакт і запит, а ШІ-бот за потреби відповідає на типові питання.',
+        'За секунду команда бачить структуроване сповіщення в робочому чаті Telegram.',
+        'Заявка автоматично стає карткою в CRM без ручного копіювання даних.',
+        'Одразу є відповідальний, наступна задача та прозора історія кожного клієнта.',
+      ]
+    : [
+        'Your website captures clean intent and contact info, while an AI bot can answer FAQs.',
+        'Within a second your team gets a structured alert in their Telegram workspace chat.',
+        'The enquiry automatically becomes a CRM record without manual copy-pasting.',
+        'Every lead gets an assigned owner, a next action and a clear activity trail.',
+      ]
+  return <section className="comparison-section" aria-labelledby="comparison-title">
+    <div className="shell block-pad">
+      <div className="business-intro" data-reveal>
+        <p className="eyebrow">{select(uk,'Чому це важливо','Why systems matter')}</p>
+        <h2 id="comparison-title">{select(uk,'Коли інструменти працюють разом','When your tools work as one')}</h2>
+        <p>{select(uk,'Різниця між окремим сайтом і зв’язаною системою — у швидкості реакції команди та кількості збережених заявок.','The difference between a standalone site and a connected workflow is how fast your team responds and how few leads slip away.')}</p>
+      </div>
+      <div className="comparison-grid">
+        <article className="compare-card compare-manual">
+          <div className="compare-head">
+            <span className="compare-tag">{select(uk,'Типова ситуація','Disconnected tools')}</span>
+            <h3>{select(uk,'Ручне опрацювання заявок','Manual enquiry handling')}</h3>
+          </div>
+          <ul>
+            {manual.map(item=><li key={item}><span aria-hidden="true">✕</span><span>{item}</span></li>)}
+          </ul>
+        </article>
+        <article className="compare-card compare-connected">
+          <div className="compare-head">
+            <span className="compare-tag">{select(uk,'Підхід UCAN','UCAN system')}</span>
+            <h3>{select(uk,'Єдина зв’язка Сайт → Бот → CRM','Connected Website → Bot → CRM')}</h3>
+          </div>
+          <ul>
+            {connected.map(item=><li key={item}><span aria-hidden="true">✓</span><span>{item}</span></li>)}
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+}
+
 export function SupportInfo({uk}:{uk:boolean}){
+  const pillars=uk
+    ? [
+        {
+          badge:'01 · Веб',
+          title:'Сайти та вебінтерфейси',
+          body:'Швидкі адаптивні сайти, лендинги й каталоги з фільтрами, зручні з телефону та комп’ютера.',
+          tags:['React','TypeScript','Tailwind CSS','UA / EN мови','Форми запису'],
+        },
+        {
+          badge:'02 · Месенджери й ШІ',
+          title:'Telegram-боти та ШІ-відповіді',
+          body:'Миттєві сповіщення в чат команди, боти для прийому заявок та ШІ-помічники за вашими матеріалами.',
+          tags:['Telegram Bot API','Сповіщення за 1 с','ШІ-відповіді (LLM)','Кваліфікація запиту'],
+        },
+        {
+          badge:'03 · Облік клієнтів',
+          title:'CRM, воронки й маршрутизація',
+          body:'Передача лідів у CRM або робочі таблиці команди, автоматичний розподіл і контроль наступних дій.',
+          tags:['API вашої CRM','Webhooks','Воронки й задачі','Google Sheets / Notion'],
+        },
+        {
+          badge:'04 · Надійність',
+          title:'Запуск, домен і супровід',
+          body:'Допомагаємо підключити домен, опублікувати проєкт і підтримувати його в робочому стані після старту.',
+          tags:['Домен (.cv.ua та ін.)','SSL і публікація','14 днів правок','Оновлення контенту'],
+        },
+      ]
+    : [
+        {
+          badge:'01 · Web',
+          title:'Websites & interfaces',
+          body:'Fast responsive websites, landing pages and filterable catalogues built for mobile and desktop.',
+          tags:['React','TypeScript','Tailwind CSS','UA / EN locales','Intake forms'],
+        },
+        {
+          badge:'02 · Messaging & AI',
+          title:'Telegram bots & AI replies',
+          body:'Instant team chat alerts, structured intake bots and AI assistants trained on your approved materials.',
+          tags:['Telegram Bot API','1s team alerts','AI replies (LLM)','Lead qualification'],
+        },
+        {
+          badge:'03 · Pipeline',
+          title:'CRM, routing & workspaces',
+          body:'Automatic lead creation in your CRM or structured team sheets with owner assignment and follow-up tasks.',
+          tags:['Your CRM REST API','Webhooks','Pipelines & tasks','Google Sheets / Notion'],
+        },
+        {
+          badge:'04 · Continuity',
+          title:'Launch, domain & care',
+          body:'Hands-on domain connection, production deployment and ongoing updates after launch.',
+          tags:['Domain setup','SSL & hosting','14-day revisions','Content & tech care'],
+        },
+      ]
   const copy=uk?[
-    ['Від чого залежить вартість?', 'Від типу сайту, кількості сторінок, потрібних інтеграцій і супроводу. Опишіть завдання у брифі, щоб можна було оцінити його окремо.'],
-    ['Чи можна підключити мою CRM?', 'Перевіримо, чи ваша система підтримує потрібні інтеграції. Сайт і Telegram-бот можуть працювати з CRM, яку вже використовує команда.'],
+    ['Від чого залежить вартість?', 'Від типу сайту, кількості сторінок, потрібних інтеграцій і супроводу. Опишіть завдання у брифі, щоб ми оцінили його індивідуально.'],
+    ['Скільки часу займає розробка?', 'Орієнтовно 1–2 тижні для лендингу або Telegram-бота та 3–4 тижні для зв’язки сайту з ботом і CRM. Точний термін фіксуємо до старту після оцінки задачі.'],
+    ['Чи можна підключити мою CRM?', 'Перевіримо, чи ваша система має відкритий API або вебхуки. Сайт і Telegram-бот можуть передавати заявки в CRM або таблицю обліку, якою вже користується команда.'],
     ['Хто оплачує домен і сторонні сервіси?', offerings.uk.terms],
-    ['Чи допомагаєте після запуску?', 'Так. Супровід може охоплювати технічні виправлення, оновлення контенту й контроль працездатності. Нові функції погоджуємо окремо.'],
+    ['Чи допомагаєте після запуску?', 'Так. Погоджені правки в перші 14 днів після запуску вже включені. Подальший супровід може охоплювати оновлення контенту, технічні правки й контроль працездатності.'],
   ]:[
-    ['What affects the cost?', 'Website type, page count, integrations and ongoing support affect the scope. Describe your project in the brief so it can be estimated individually.'],
-    ['Can you connect my current CRM?', 'We can review whether your CRM supports the required integrations. A website or Telegram bot can connect to the CRM your team already uses.'],
+    ['What affects the cost?', 'Website type, page count, integrations and ongoing support shape the scope. Describe your project in the brief for a tailored estimate.'],
+    ['How long does a project take?', 'Typically 1–2 weeks for a focused landing page or Telegram bot, and 3–4 weeks for a connected website, bot and CRM setup. We confirm the exact timeline before starting.'],
+    ['Can you connect my current CRM?', 'We check whether your CRM supports API or webhook integrations. Your website and Telegram bot can route leads into the CRM or workspace your team already uses.'],
     ['What is paid for separately?', offerings.en.terms],
-    ['Do you provide support after launch?', 'Yes. Support can cover technical fixes, content updates and uptime checks. New features have a separate scope.'],
+    ['Do you provide support after launch?', 'Yes. Revisions within the agreed scope are included for the first 14 days after launch. Ongoing care can cover content updates, technical fixes and uptime checks.'],
   ]
   return <>
     <section className="business-stack"><div className="shell block-pad">
-      <div className="business-intro" data-reveal><h2>{select(uk,'Технології під задачу','Technology by purpose')}</h2></div>
-      <dl>{[
-        ['React · TypeScript',select(uk,'Вебінтерфейси','Web interfaces')],
-        ['Telegram Bot API',select(uk,'Боти та сповіщення','Bots and notifications')],
-        [select(uk,'API вашої CRM','Your CRM’s API'),select(uk,'Передача заявок та автоматизація','Enquiry routing and automation')],
-      ].map(([title,body])=><div key={title}><dt>{title}</dt><dd>{body}</dd></div>)}</dl>
+      <div className="business-intro" data-reveal>
+        <p className="eyebrow">{select(uk,'Екосистема рішень','Capabilities & stack')}</p>
+        <h2>{select(uk,'Інструменти під вашу задачу','Tools matched to your workflow')}</h2>
+        <p>{select(uk,'Поєднуємо сучасний вебінтерфейс, Telegram-ботів і інтеграції з обліковими системами, якими зручно користуватися щодня.','We combine modern web interfaces, Telegram automation and CRM connections your team can rely on every day.')}</p>
+      </div>
+      <div className="ecosystem-grid">
+        {pillars.map(pillar=><article className="ecosystem-card" key={pillar.title}>
+          <span className="ecosystem-badge">{pillar.badge}</span>
+          <h3>{pillar.title}</h3>
+          <p>{pillar.body}</p>
+          <ul className="ecosystem-tags" aria-label={pillar.title}>
+            {pillar.tags.map(tag=><li key={tag}>{tag}</li>)}
+          </ul>
+        </article>)}
+      </div>
     </div></section>
-    <section id="faq" className="shell block-pad business-faq">
+    <section id="faq" tabIndex={-1} className="shell block-pad business-faq">
       <div data-reveal><h2>{select(uk,'Часті запитання','Frequently asked questions')}</h2></div>
       <div>{copy.map(([question,answer])=><details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
     </section>
@@ -143,46 +265,126 @@ export function SupportInfo({uk}:{uk:boolean}){
 }
 
 export function SelectedWork({uk}:{uk:boolean}){
-  const [preview,setPreview]=useState<'desktop'|'mobile'>('desktop')
-  return <section id="portfolio" className="selected-work dark" aria-labelledby="selected-work-title">
+  const [watchDevice,setWatchDevice]=useState<'desktop'|'mobile'>('desktop')
+  const [ucanDevice,setUcanDevice]=useState<'desktop'|'mobile'>('desktop')
+  return <section id="portfolio" tabIndex={-1} className="selected-work dark" aria-labelledby="selected-work-title">
     <div className="shell block-pad">
-      <div className="business-intro" data-reveal><h2 id="selected-work-title">{select(uk,'Вибрані проєкти','Selected work')}</h2></div>
+      <div className="business-intro" data-reveal>
+        <p className="eyebrow">{select(uk,'Кейси та реалізація','Selected work')}</p>
+        <h2 id="selected-work-title">{select(uk,'Вибрані проєкти','Selected work')}</h2>
+        <p className="muted">{select(uk,'Приклади того, як ми структуруємо пропозицію бізнесу, каталог і шлях заявки клієнта.','Examples of how we structure service offerings, filterable catalogues and connected enquiry flows.')}</p>
+      </div>
       <article className="work-case">
-        <a className="work-preview work-live-preview" href="https://watchstoreservice.cv.ua/" aria-label={select(uk,'Відкрити сайт Watch Store Service','Visit the Watch Store Service website')}>
-          <div className="work-mockup" aria-hidden="true">
-            <div className="bento-bar">Watch Store Service <span>● ● ●</span></div>
-            <strong>{select(uk,'Ремонт годинників у Чернівцях','Watch repairs in Chernivtsi')}</strong>
-            <span>{select(uk,'Послуги · Каталог · Запис','Services · Catalogue · Booking')}</span>
+        <div className="work-preview">
+          <div className="work-preview-top">
+            <span className="work-live-pill"><i aria-hidden="true"/>{select(uk,'Працює в продакшені','Live production site')}</span>
+            <div className="work-devices" role="group" aria-label={select(uk,'Розмір прев’ю Watch Store Service','Watch Store Service preview size')}>
+              <button type="button" aria-pressed={watchDevice==='desktop'} onClick={()=>setWatchDevice('desktop')}>{select(uk,'Комп’ютер','Desktop')}</button>
+              <button type="button" aria-pressed={watchDevice==='mobile'} onClick={()=>setWatchDevice('mobile')}>{select(uk,'Телефон','Mobile')}</button>
+            </div>
           </div>
-        </a>
+          <a className="work-mockup-link" href="https://watchstoreservice.cv.ua/" target="_blank" rel="noreferrer" aria-label={select(uk,'Відкрити сайт Watch Store Service у новій вкладці','Open Watch Store Service live website')}>
+            <div className="work-mockup watch-mockup" data-device={watchDevice} aria-hidden="true">
+              <div className="bento-bar"><span>● ● ● &nbsp;watchstoreservice.cv.ua</span><span>{select(uk,'Чернівці','Chernivtsi')}</span></div>
+              <div className="watch-hero-strip">
+                <small>{select(uk,'Годинникова майстерня','Watch workshop')}</small>
+                <strong>{select(uk,'Ремонт та каталог годинників','Watch repair & model catalogue')}</strong>
+              </div>
+              <div className="watch-modules">
+                <div>
+                  <small>{select(uk,'Прайс послуг','Service rates')}</small>
+                  <span>{select(uk,'Механізм · Скло · Батарейка','Movement · Glass · Battery')}</span>
+                </div>
+                <div>
+                  <small>{select(uk,'Каталог','Catalogue')}</small>
+                  <span>{select(uk,'Фільтри за брендом і типом','Filter by brand & style')}</span>
+                </div>
+                <div>
+                  <small>{select(uk,'Онлайн-заявка','Repair intake')}</small>
+                  <span>{select(uk,'Швидкий запис до майстра','Direct workshop request')}</span>
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
         <div className="work-details">
+          <ul className="case-tags" aria-label={select(uk,'Склад проєкту','Deliverables')}>
+            {[
+              select(uk,'Сервісний бізнес','Local service'),
+              select(uk,'Веброзробка','Web development'),
+              select(uk,'Каталог із фільтрами','Filterable catalogue'),
+              select(uk,'Форма запису','Repair enquiry form'),
+            ].map(tag=><li key={tag}>{tag}</li>)}
+          </ul>
           <h3>Watch Store Service</h3>
-          <p>{select(uk,'Сайт годинникової майстерні в Чернівцях. Відвідувач може переглянути послуги й ціни, підібрати модель годинника або перейти до запису на ремонт.','A website for a watch repair workshop in Chernivtsi. Visitors can check services and prices, browse watch models or go to the repair enquiry form.')}</p>
-          <details><summary>{select(uk,'Деталі проєкту','Project details')}</summary>
-            <p>{select(uk,'На одній сторінці зібрали прайс, каталог із фільтрами, контакти майстерні й форму заявки на ремонт.','The site brings together a service price list, a filterable watch catalogue, workshop contacts and a repair enquiry form.')}</p>
-          </details>
-          <a href="https://watchstoreservice.cv.ua/">{select(uk,'Відкрити сайт проєкту','Visit the live website')}</a>
+          <dl className="case-breakdown">
+            <div>
+              <dt>{select(uk,'Задача','Challenge')}</dt>
+              <dd>{select(uk,'Клієнти уточнювали ціни ремонту й наявність моделей вручну — майстерні була потрібна зрозуміла онлайн-вітрина.','Customers asked about repair pricing and watch availability manually — the workshop needed one clear digital storefront.')}</dd>
+            </div>
+            <div>
+              <dt>{select(uk,'Рішення','Solution')}</dt>
+              <dd>{select(uk,'Поєднали структурований прайс послуг, каталог годинників із фільтрами, контакти майстерні та форму запису на ремонт.','Combined a structured repair price list, filterable watch catalogue, location details and a direct repair request form.')}</dd>
+            </div>
+            <div>
+              <dt>{select(uk,'Результат','Outcome')}</dt>
+              <dd>{select(uk,'Відвідувач із телефону бачить вартість робіт, підбирає модель і залишає готову заявку майстру.','Mobile visitors can check repair scope, filter models and submit a complete service enquiry.')}</dd>
+            </div>
+          </dl>
+          <a className="button case-cta" href="https://watchstoreservice.cv.ua/" target="_blank" rel="noreferrer">{select(uk,'Відкрити живий сайт ↗','Visit live website ↗')}</a>
         </div>
       </article>
       <article className="work-case">
         <div className="work-preview">
-          <div className="work-devices" role="group" aria-label={select(uk,'Розмір прев’ю','Preview size')}>
-            <button type="button" aria-pressed={preview==='desktop'} onClick={()=>setPreview('desktop')}>{select(uk,'Комп’ютер','Desktop')}</button>
-            <button type="button" aria-pressed={preview==='mobile'} onClick={()=>setPreview('mobile')}>{select(uk,'Телефон','Mobile')}</button>
+          <div className="work-preview-top">
+            <span className="work-live-pill work-ref-pill">{select(uk,'Референсна система','Reference architecture')}</span>
+            <div className="work-devices" role="group" aria-label={select(uk,'Розмір прев’ю UCAN','UCAN preview size')}>
+              <button type="button" aria-pressed={ucanDevice==='desktop'} onClick={()=>setUcanDevice('desktop')}>{select(uk,'Комп’ютер','Desktop')}</button>
+              <button type="button" aria-pressed={ucanDevice==='mobile'} onClick={()=>setUcanDevice('mobile')}>{select(uk,'Телефон','Mobile')}</button>
+            </div>
           </div>
-          <div className="work-mockup" data-device={preview} aria-hidden="true">
-            <div className="bento-bar">UCAN <span>{preview==='mobile'?'⋯':'● ● ●'}</span></div>
-            <strong>{select(uk,'На рівень вище','Build your next level')}</strong>
-            <span>{select(uk,'Сайт · Telegram · CRM','Website · Telegram · CRM')}</span>
+          <div className="work-mockup watch-mockup" data-device={ucanDevice} aria-hidden="true">
+            <div className="bento-bar"><span>UCAN · System Flow</span><span>UA / EN</span></div>
+            <div className="watch-hero-strip">
+              <small>{select(uk,'Зв’язаний маршрут заявки','Connected lead pipeline')}</small>
+              <strong>{select(uk,'Сайт → Telegram → CRM','Website → Telegram → CRM')}</strong>
+            </div>
+            <div className="watch-modules">
+              <div>
+                <small>01 · Web</small>
+                <span>{select(uk,'Конфігуратор і форма','Scope builder & intake')}</span>
+              </div>
+              <div>
+                <small>02 · Bot</small>
+                <span>{select(uk,'Сповіщення в чат команди','Instant team chat alert')}</span>
+              </div>
+              <div>
+                <small>03 · CRM</small>
+                <span>{select(uk,'Лід і відповідальний','Lead & assigned owner')}</span>
+              </div>
+            </div>
           </div>
         </div>
         <div className="work-details">
-          <h3>{select(uk,'UCAN · власний сайт','UCAN · agency website')}</h3>
-          <p>{select(uk,'Ми зробили цей сайт, щоб показати, як бізнес може опрацьовувати заявки через сайт, Telegram і CRM.','We built this website to show how a business can handle enquiries across a website, Telegram and CRM.')}</p>
-          <details><summary>{select(uk,'Деталі проєкту','Project details')}</summary>
-            <p>{select(uk,'Відвідувач може пройти шлях тестової заявки, обрати послуги та перенести цей вибір у двомовний бриф. Для телефону адаптували меню й кожен етап демо.','Visitors can follow a sample enquiry, select services and carry that selection into a bilingual brief. The mobile layout adapts the menu and each stage of the demo.')}</p>
-          </details>
-          <a href="#demo">{select(uk,'Перейти до сценарію заявки','Explore the enquiry workflow')}</a>
+          <ul className="case-tags" aria-label={select(uk,'Склад системи','System capabilities')}>
+            {[
+              select(uk,'Двомовний інтерфейс','Bilingual UI (UA/EN)'),
+              select(uk,'Інтерактивне демо','Interactive workflow demo'),
+              select(uk,'Калькулятор брифу','Scope-to-brief builder'),
+            ].map(tag=><li key={tag}>{tag}</li>)}
+          </ul>
+          <h3>{select(uk,'UCAN · демонстраційна система','UCAN · reference enquiry system')}</h3>
+          <dl className="case-breakdown">
+            <div>
+              <dt>{select(uk,'Задача','Purpose')}</dt>
+              <dd>{select(uk,'Наочно показати власнику бізнесу, як його майбутній сайт, Telegram-бот і CRM працюють як єдиний механізм.','Show business owners firsthand how their website, Telegram bot and CRM work together before development starts.')}</dd>
+            </div>
+            <div>
+              <dt>{select(uk,'Реалізація','Execution')}</dt>
+              <dd>{select(uk,'Інтерактивний вибір послуг, симулятор проходження заявки для різних ніш і швидке перенесення сценарію прямо в Telegram-бриф.','Interactive scope selection, multi-niche lead flow simulator and one-click transfer into a pre-filled Telegram brief.')}</dd>
+            </div>
+          </dl>
+          <a href="#demo">{select(uk,'Протестувати маршрут заявки ↑','Test the enquiry workflow ↑')}</a>
         </div>
       </article>
     </div>

@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import Story from './Story'
 import WorkProcess from './WorkProcess'
-import { Services, ServiceLinks, ServiceDetail, ScopeBuilder, SupportInfo, SelectedWork, serviceURL, services } from './Business'
+import { Services, ServiceLinks, ServiceDetail, ScopeBuilder, SupportInfo, SelectedWork, SystemComparison, serviceURL, services } from './Business'
 import { HeroMotion } from './VisualMotion'
 import ProjectBrief from './ProjectBrief'
 import { telegramURL } from './commercial'
@@ -16,9 +16,19 @@ const text = uk ? copy.uk : copy.en
 const servicePage = document.body.dataset.service
 const home = uk ? './uk.html' : './'
 const prefix = servicePage ? home : ''
-const navigation = [
-  ['contacts', text.nav[3]],
-]
+const navigation = uk
+  ? [
+      ['demo', 'Демо'],
+      ['portfolio', 'Проєкти'],
+      ['approach', 'Процес'],
+      ['faq', 'FAQ'],
+    ]
+  : [
+      ['demo', 'Demo'],
+      ['portfolio', 'Work'],
+      ['approach', 'Process'],
+      ['faq', 'FAQ'],
+    ]
 const languageURL = servicePage ? serviceURL(servicePage,!uk) : uk ? './' : './uk.html'
 
 function Header() {
@@ -52,6 +62,9 @@ function Header() {
           {uk ? <a href={languageURL} onClick={language} lang="en" aria-label="English">EN</a> : <span aria-current="true">EN</span>}
           {uk ? <span aria-current="true">UA</span> : <a href={languageURL} onClick={language} lang="uk" aria-label="Українська">UA</a>}
         </div>
+        <a href={`${prefix}#contacts`} className="button header-cta" onClick={() => focusSection('contacts')}>
+          {uk ? 'Обговорити проєкт' : 'Start a project'}
+        </a>
         <button className="menu" aria-haspopup="dialog" aria-expanded={open} aria-controls="mobile-menu" onClick={() => {
           drawer.current?.showModal()
           setOpen(true)
@@ -87,8 +100,14 @@ function Header() {
           {navigation.map(([id,label]) => <a key={id} href={`${prefix}#${id}`} onClick={() => focusSection(id)}>
             {label}<span className="drawer-mark" aria-hidden="true" />
           </a>)}
-          {telegramURL&&<a href={telegramURL}>Telegram</a>}
+          <a href={`${prefix}#contacts`} onClick={() => focusSection('contacts')}>
+            {text.nav[3]}<span className="drawer-mark" aria-hidden="true" />
+          </a>
+          {telegramURL&&<a href={telegramURL}>Telegram<span className="drawer-mark" aria-hidden="true" /></a>}
         </nav>
+        <a href={`${prefix}#contacts`} className="button drawer-cta" onClick={() => focusSection('contacts')}>
+          {uk ? 'Підготувати бриф' : 'Prepare a brief'}
+        </a>
       </div>
     </dialog>
   </>
@@ -138,22 +157,58 @@ function App() {
           <p className="lede">{uk ? 'Створюємо сайти, Telegram-ботів і CRM-інтеграції, щоб заявки одразу потрапляли до команди.' : 'We build websites, Telegram bots and CRM integrations so new enquiries reach the right people.'}</p>
           <div className="hero-actions">
             <a className="button business-cta" href="#contacts">{uk?'Обговорити проєкт':'Discuss a project'}</a>
-            <a href="#estimate">{uk?'Скласти проєкт':'Build project scope'}</a>
+            <a href="#demo">{uk?'Переглянути демо ↓':'Explore live demo ↓'}</a>
           </div>
+          <ul className="hero-proof" aria-label={uk ? 'Ключові принципи роботи' : 'Key working principles'}>
+            {(uk
+              ? [
+                  'Пряма робота з розробником',
+                  'Зв’язка Сайт + Telegram + CRM',
+                  '14 днів правок після запуску',
+                ]
+              : [
+                  'Direct work with the engineer',
+                  'Website + Telegram + CRM connected',
+                  '14 days of post-launch revisions',
+                ]
+            ).map(point => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
         </div>
       </section>
       <Services uk={uk}/>
+      <SystemComparison uk={uk}/>
+      <Story uk={uk} onPick={addDemo} />
       <WorkProcess uk={uk} reduced={reduced}/>
       <ScopeBuilder uk={uk} initial={initialService} onPick={addScope}/>
-      <Story uk={uk} onPick={addDemo} />
       <SelectedWork uk={uk}/>
       <section id="about" tabIndex={-1} className="dark">
         <div className="shell block-pad intro grid">
           <p className="eyebrow">{text.about}</p>
           <div className="intro-content" data-reveal>
             <h2>{uk ? 'Від дії клієнта до роботи вашої команди' : 'From customer action to team follow-through'}</h2>
-            <p className="lede">{uk ? 'Клієнт залишає заявку. Команда бачить її в CRM, знає, хто відповідає, і може відстежити результат.' : 'A customer submits an enquiry. Your team sees it in CRM, knows who owns it and can track the outcome.'}</p>
-            <p className="muted max-w-xl">{uk ? 'UCAN проєктує цей шлях цілком: форму на сайті, передачу даних, правила розподілу та звітність.' : 'UCAN designs the whole path: the form on your site, the data connection, the assignment rules and the reporting.'}</p>
+            <p className="lede">{uk ? 'Клієнт залишає заявку. Команда бачить її в Telegram і CRM, знає, хто відповідає, і може відстежити результат.' : 'A customer submits an enquiry. Your team sees it in Telegram and CRM, knows who owns it and can track the outcome.'}</p>
+            <p className="muted max-w-xl">{uk ? 'UCAN проєктує цей шлях цілком: форму на сайті, миттєву передачу даних у бот, налаштування воронки та подальший технічний супровід.' : 'UCAN designs the whole path: the form on your site, instant bot delivery, pipeline setup and ongoing technical care.'}</p>
+            <dl className="about-facts">
+              {(uk
+                ? [
+                    ['Формат', 'Працюєте напряму з інженером без посередників'],
+                    ['Географія', 'Україна (Чернівці) · віддалено для України та ЄС'],
+                    ['Мови рішень', 'Українська та англійська локалізація інтерфейсів'],
+                  ]
+                : [
+                    ['Working model', 'Work directly with the engineer, no account middlemen'],
+                    ['Location', 'Ukraine · working remotely across Ukraine & Europe'],
+                    ['Languages', 'Bilingual Ukrainian & English product interfaces'],
+                  ]
+              ).map(([term, desc]) => (
+                <div key={term}>
+                  <dt>{term}</dt>
+                  <dd>{desc}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </section>
@@ -173,8 +228,28 @@ function App() {
       </>}
       {!servicePage&&<section id="contacts" tabIndex={-1} className="dark project-section">
         <div className="shell block-pad project-layout">
-          <div data-reveal><p className="eyebrow">{text.contact}</p><h2>{uk ? 'Підготуйте бриф проєкту' : 'Prepare a project brief'}</h2><p className="muted">{uk ? 'Опишіть, що хочете запустити або покращити. Вкажіть потрібні послуги й бажаний термін.' : 'Tell us what you want to launch or improve. Include the services you need and your preferred timing.'}</p>
-          {telegramURL&&<a className="contact-telegram" href={telegramURL}>{uk?'Написати в Telegram':'Message us on Telegram'}</a>}</div>
+          <div data-reveal>
+            <p className="eyebrow">{text.contact}</p>
+            <h2>{uk ? 'Підготуйте бриф проєкту' : 'Prepare a project brief'}</h2>
+            <p className="muted">{uk ? 'Опишіть задачу у швидкому режимі за 30 секунд або заповніть детальний бриф. Можна одразу відкрити готовий текст заявки в чаті Telegram.' : 'Send a 30-second quick enquiry or fill out the detailed brief. You can open your pre-filled request directly in Telegram.'}</p>
+            <ul className="contact-promises">
+              {(uk
+                ? [
+                    'Відповідаємо в Telegram зазвичай протягом кількох годин у робочий день',
+                    'Погоджуємо обсяг робіт і орієнтири термінів до старту розробки',
+                    '14 днів правок у межах погодженого функціоналу після запуску',
+                  ]
+                : [
+                    'We typically reply on Telegram within a few business hours',
+                    'Clear scope and timeline estimate agreed before development starts',
+                    '14 days of revisions within the agreed scope included after launch',
+                  ]
+              ).map(item => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            {telegramURL&&<a className="contact-telegram" href={telegramURL}>{uk?'Написати напряму в Telegram ↗':'Message directly on Telegram ↗'}</a>}
+          </div>
           <ProjectBrief uk={uk} description={improvement} setDescription={setImprovement} scopeServices={briefServices}/>
         </div>
       </section>}

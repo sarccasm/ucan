@@ -15,6 +15,11 @@ const processCopy = {
       ['Запуск','Публікуємо рішення й допомагаємо команді почати з ним працювати.'],
       ['Розвиток','Оцінюємо результат і визначаємо, що варто покращити далі.'],
     ],
+    highlights:[
+      ['Орієнтовно 1–2 тижні','Лендинг або Telegram-бот для прийому заявок'],
+      ['Орієнтовно 3–4 тижні','Зв’язка сайту, бота та CRM із маршрутизацією'],
+      ['14 днів після запуску','Погоджені правки вже включені у вартість старту'],
+    ],
   },
   en: {
     title:'How a project works',
@@ -25,6 +30,11 @@ const processCopy = {
       ['Development','We build the solution, connect the tools and test the key workflows.'],
       ['Launch','We publish the solution and help your team get started.'],
       ['Iteration','We review the outcome and agree on what to improve next.'],
+    ],
+    highlights:[
+      ['Typically 1–2 weeks','Focused landing page or Telegram enquiry bot'],
+      ['Typically 3–4 weeks','Connected website, bot and CRM workflow'],
+      ['14 days post-launch','Agreed scope revisions included after go-live'],
     ],
   },
 }
@@ -96,6 +106,12 @@ export default function WorkProcess({uk,reduced}:{uk:boolean;reduced:boolean}){
           </div>
         </li>)}
       </ol>
+      <dl className="process-highlights">
+        {copy.highlights.map(([metric,caption])=><div key={metric}>
+          <dt>{metric}</dt>
+          <dd>{caption}</dd>
+        </div>)}
+      </dl>
     </div>
   </section>
 }
