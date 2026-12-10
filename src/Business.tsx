@@ -240,7 +240,7 @@ export function SupportInfo({uk}:{uk:boolean}){
       ]
   const copy=uk?[
     ['Як фіксується ціна?', 'Фіксуємо ціну на погоджений обсяг робіт до старту. Якщо після узгодження з’являються нові функції, їхню вартість та строк погоджуємо окремо.'],
-    ['Скільки часу займає розробка?', 'Орієнтовно 1–2 тижні для лендингу або Telegram-бота та 3–4 тижні для зв’язки сайту з ботом і CRM. Точний термін фіксуємо до старту після оцінки задачі.'],
+    ['Скільки часу займає розробка?', '4–5 днів для лендингу або Telegram-бота та до 2 тижнів для зв’язки сайту з ботом і CRM. Точний термін фіксуємо до старту після оцінки задачі.'],
     ['Чи можна підключити мою CRM?', 'Перевіримо, чи ваша система має відкритий API або вебхуки. Сайт і Telegram-бот можуть передавати заявки в CRM або таблицю обліку, якою вже користується команда.'],
     ['Що потрібно для старту?', 'Ціль проєкту, приклади або матеріали бізнесу та інформація про інструменти, якими користується команда. Доступи запитуємо лише за потреби.'],
     ['Кому належать дані та акаунти?', 'Узгоджуємо, на чиїх акаунтах працюватимуть домен, хостинг, бот і CRM, хто матиме доступ та як передаватимуться дані після запуску.'],
@@ -248,7 +248,7 @@ export function SupportInfo({uk}:{uk:boolean}){
     ['Чи допомагаєте після запуску?', 'Так. Погоджені правки в перші 14 днів після запуску вже включені. Подальший супровід може охоплювати оновлення контенту, технічні правки й контроль працездатності.'],
   ]:[
     ['How is the price fixed?', 'We fix the price for the agreed scope before work starts. Any added features get a separate quote and timeline.'],
-    ['How long does a project take?', 'Typically 1–2 weeks for a focused landing page or Telegram bot, and 3–4 weeks for a connected website, bot and CRM setup. We confirm the exact timeline before starting.'],
+    ['How long does a project take?', '4–5 days for a focused landing page or Telegram bot, and up to 2 weeks for a connected website, bot and CRM setup. We confirm the exact timeline before starting.'],
     ['Can you connect my current CRM?', 'We check whether your CRM supports API or webhook integrations. Your website and Telegram bot can route leads into the CRM or workspace your team already uses.'],
     ['What do you need to start?', 'A project goal, examples or business materials, and a list of the tools your team uses. We ask for access only when required.'],
     ['Who owns the accounts and data?', 'We agree which accounts will host the domain, site, bot and CRM, who has access and how data is handed over after launch.'],

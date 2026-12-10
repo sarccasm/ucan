@@ -8,7 +8,7 @@ export const plans = [
 ] as const
 
 export function launchEstimate(uk:boolean){
-  return uk?'Базовий лендинг — орієнтовно 5–10 робочих днів після погодження обсягу.':'A basic landing page takes approximately 5–10 business days after scope approval.'
+  return uk?'Базовий лендинг — 4–5 днів після погодження обсягу.':'A basic landing page takes 4–5 days after scope approval.'
 }
 
 export function basePrice(amount:number,uk:boolean){

@@ -15,8 +15,8 @@ const processCopy = {
       ['Передача доступів','Передаємо погоджені доступи й протягом 14 днів вносимо правки в межах погодженого функціоналу.'],
     ],
     highlights:[
-      ['Орієнтовно 1–2 тижні','Лендинг або Telegram-бот для прийому заявок'],
-      ['Орієнтовно 3–4 тижні','Зв’язка сайту, бота та CRM із маршрутизацією'],
+      ['4–5 днів','Лендинг або Telegram-бот для прийому заявок'],
+      ['До 2 тижнів','Зв’язка сайту, бота та CRM із маршрутизацією'],
       ['14 днів після запуску','Погоджені правки вже включені у вартість старту'],
     ],
   },
@@ -30,8 +30,8 @@ const processCopy = {
       ['Access handover','We hand over the agreed access and include in-scope revisions for 14 days.'],
     ],
     highlights:[
-      ['Typically 1–2 weeks','Focused landing page or Telegram enquiry bot'],
-      ['Typically 3–4 weeks','Connected website, bot and CRM workflow'],
+      ['4–5 days','Focused landing page or Telegram enquiry bot'],
+      ['Up to 2 weeks','Connected website, bot and CRM workflow'],
       ['14 days post-launch','Agreed scope revisions included after go-live'],
     ],
   },
