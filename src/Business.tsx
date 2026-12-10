@@ -85,6 +85,30 @@ const extras=[
   ['sheets','Google Таблиці','Google Sheets'],
   ['alerts','Сповіщення команді','Team notifications'],
 ]
+const scopePresets=[
+  {id:'booking',ua:'Онлайн-запис',en:'Online booking',services:['web','telegram'],features:['booking','alerts']},
+  {id:'sales',ua:'Заявки у CRM',en:'Enquiries in CRM',services:['web','crm'],features:['routing']},
+  {id:'assistant',ua:'Telegram-бот зі ШІ',en:'AI Telegram bot',services:['telegram'],features:['ai']},
+]
+
+function ScopeRoute({uk,picked,options}:{uk:boolean;picked:string[];options:string[]}){
+  const website=picked.includes('web')
+  const telegram=picked.includes('telegram')
+  const crm=picked.includes('crm')
+  const stages=[
+    website&&[select(uk,'Сайт','Website'),options.includes('booking')?select(uk,'Запис клієнта','Customer booking'):select(uk,'Форма заявки','Enquiry form')],
+    telegram&&['Telegram',options.includes('ai')?select(uk,'ШІ-відповіді','AI replies'):select(uk,'Бот для заявок','Enquiry bot')],
+    crm&&['CRM',options.includes('routing')?select(uk,'Призначення відповідального','Assign an owner'):select(uk,'Картка клієнта','Customer record')],
+    options.includes('sheets')&&[select(uk,'Google Таблиці','Google Sheets'),select(uk,'Запис звернення','Enquiry record')],
+    options.includes('alerts')&&[select(uk,'Робочий чат','Team chat'),select(uk,'Сповіщення команді','Team notification')],
+  ].filter((stage):stage is string[]=>Boolean(stage))
+  if(!stages.length)return null
+  return <div className="scope-route">
+    <h4>{select(uk,'Приклад маршруту заявки','Example enquiry flow')}</h4>
+    <ol>{stages.map(([title,detail])=><li key={title}><strong>{title}</strong><span>{detail}</span></li>)}</ol>
+  </div>
+}
+
 export function ScopeBuilder({uk,onPick,initial}:{uk:boolean;onPick:(items:string,slugs:string[])=>void;initial:string}){
   const [picked,setPicked]=useState<string[]>(()=>packageIds.includes(initial)?[initial]:[])
   const [options,setOptions]=useState<string[]>([])
@@ -101,6 +125,12 @@ export function ScopeBuilder({uk,onPick,initial}:{uk:boolean;onPick:(items:strin
       <div className="business-intro" data-reveal>
         <h2>{select(uk,'Складіть свій проєкт','Build your project scope')}</h2>
         <p>{select(uk,'Оберіть послуги й потрібні функції. Перенесіть вибір у бриф для індивідуальної оцінки.','Select services and features, then add your selection to the brief for an individual estimate.')}</p>
+        <div className="scope-presets" role="group" aria-label={select(uk,'Готові сценарії','Project presets')}>
+          {scopePresets.map(preset=><button key={preset.id} type="button"
+            aria-pressed={preset.services.length===picked.length&&preset.features.length===options.length
+              &&preset.services.every(service=>picked.includes(service))&&preset.features.every(feature=>options.includes(feature))}
+            onClick={()=>{setPicked(preset.services);setOptions(preset.features)}}>{uk?preset.ua:preset.en}</button>)}
+        </div>
         <fieldset className="project-chips scope-chips"><legend>{select(uk,'Послуги','Services')}</legend>
           {routes.map(item=><label key={item.slug}><input type="checkbox" checked={picked.includes(item.slug)} onChange={()=>setPicked(change(picked,item.slug))}/><span>{uk?item.uk:item.en}</span></label>)}
         </fieldset>
@@ -111,6 +141,7 @@ export function ScopeBuilder({uk,onPick,initial}:{uk:boolean;onPick:(items:strin
       <aside className="scope-summary" aria-labelledby="scope-summary-title">
         <h3 id="scope-summary-title">{select(uk,'Склад проєкту','Project scope')}</h3>
         <div className="scope-breakdown" aria-live="polite">
+          <ScopeRoute uk={uk} picked={picked} options={options}/>
           {summary.length>0&&<div>
             <h4>{select(uk,'Рекомендований варіант','Recommended option')}</h4>
             <p>{recommendation?`${recommendation.name} · ${recommendation.minimum===null?select(uk,'Індивідуальна оцінка','Custom quote'):basePrice(recommendation.minimum,uk)}`:select(uk,'Індивідуальна оцінка','Custom quote')}</p>
