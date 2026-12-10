@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import Story from './Story'
 import WorkProcess from './WorkProcess'
 import { Services, ServiceLinks, ServiceDetail, ScopeBuilder, SupportInfo, SelectedWork, SystemComparison, serviceURL, services } from './Business'
-import { HeroMotion } from './VisualMotion'
+import { HeroWorkflow, Plans } from './Plans'
 import ProjectBrief from './ProjectBrief'
 import { telegramURL } from './commercial'
 import { useReducedMotion, useSiteMotion } from './siteMotion'
@@ -21,12 +21,14 @@ const navigation = uk
       ['demo', 'Демо'],
       ['portfolio', 'Проєкти'],
       ['approach', 'Процес'],
+      ['plans', 'Ціни'],
       ['faq', 'FAQ'],
     ]
   : [
       ['demo', 'Demo'],
       ['portfolio', 'Work'],
       ['approach', 'Process'],
+      ['plans', 'Pricing'],
       ['faq', 'FAQ'],
     ]
 const languageURL = servicePage ? serviceURL(servicePage,!uk) : uk ? './' : './uk.html'
@@ -150,11 +152,11 @@ function App() {
     <main id="main" tabIndex={-1}>
       {servicePage ? <ServiceDetail slug={servicePage} uk={uk}/> : <>
       <section className="hero motion-hero">
-        <HeroMotion reduced={reduced} />
-        <div className="hero-copy shell">
+        <div className="shell ucan-hero-layout">
+        <div className="hero-copy">
           <p className="eyebrow">{uk ? 'Цифровий партнер для бізнесу' : 'Digital systems partner'}</p>
           <h1>{(uk ? ['Сайти, боти й CRM', 'в одній системі'] : ['Websites, bots and CRM', 'in one system']).map(line => <span className="hero-line" key={line}><span>{line}</span></span>)}</h1>
-          <p className="lede">{uk ? 'Створюємо сайти, Telegram-ботів і CRM-інтеграції, щоб заявки одразу потрапляли до команди.' : 'We build websites, Telegram bots and CRM integrations so new enquiries reach the right people.'}</p>
+          <p className="lede">{uk ? 'Запускаємо сайти з онлайн-записом, Telegram-ботів і CRM. Команда отримує заявку з контактом і наступною дією, а клієнт — підтвердження та нагадування.' : 'We launch booking websites, Telegram bots and CRM workflows. Your team gets each enquiry with a contact and next action, while customers get confirmations and reminders.'}</p>
           <div className="hero-actions">
             <a className="button business-cta" href="#contacts">{uk?'Обговорити проєкт':'Discuss a project'}</a>
             <a href="#demo">{uk?'Переглянути демо ↓':'Explore live demo ↓'}</a>
@@ -162,19 +164,23 @@ function App() {
           <ul className="hero-proof" aria-label={uk ? 'Ключові принципи роботи' : 'Key working principles'}>
             {(uk
               ? [
-                  'Пряма робота з розробником',
-                  'Зв’язка Сайт + Telegram + CRM',
-                  '14 днів правок після запуску',
+                  'Демо до оплати',
+                  'Фіксована ціна до старту',
+                  'Оплата частинами 50/50',
+                  '14 днів безкоштовних правок у погодженому обсязі',
                 ]
               : [
-                  'Direct work with the engineer',
-                  'Website + Telegram + CRM connected',
-                  '14 days of post-launch revisions',
+                  'Demo before payment',
+                  'Fixed price before work starts',
+                  '50/50 split payment',
+                  '14 days of free in-scope revisions',
                 ]
             ).map(point => (
               <li key={point}>{point}</li>
             ))}
           </ul>
+        </div>
+        <HeroWorkflow uk={uk}/>
         </div>
       </section>
       <Services uk={uk}/>
@@ -182,6 +188,7 @@ function App() {
       <Story uk={uk} onPick={addDemo} />
       <WorkProcess uk={uk} reduced={reduced}/>
       <ScopeBuilder uk={uk} initial={initialService} onPick={addScope}/>
+      <Plans uk={uk} onPick={addScope}/>
       <SelectedWork uk={uk}/>
       <section id="about" tabIndex={-1} className="dark">
         <div className="shell block-pad intro grid">
@@ -231,16 +238,16 @@ function App() {
           <div data-reveal>
             <p className="eyebrow">{text.contact}</p>
             <h2>{uk ? 'Підготуйте бриф проєкту' : 'Prepare a project brief'}</h2>
-            <p className="muted">{uk ? 'Опишіть задачу у швидкому режимі за 30 секунд або заповніть детальний бриф. Можна одразу відкрити готовий текст заявки в чаті Telegram.' : 'Send a 30-second quick enquiry or fill out the detailed brief. You can open your pre-filled request directly in Telegram.'}</p>
+            <p className="muted">{uk ? 'Опишіть задачу у швидкому режимі за 30 секунд або заповніть детальний бриф. Готовий текст можна скопіювати й надіслати в Telegram.' : 'Send a 30-second quick enquiry or fill out the detailed brief. Copy the prepared text and send it in Telegram.'}</p>
             <ul className="contact-promises">
               {(uk
                 ? [
-                    'Відповідаємо в Telegram зазвичай протягом кількох годин у робочий день',
+                    'Можна написати нам напряму в Telegram',
                     'Погоджуємо обсяг робіт і орієнтири термінів до старту розробки',
                     '14 днів правок у межах погодженого функціоналу після запуску',
                   ]
                 : [
-                    'We typically reply on Telegram within a few business hours',
+                    'You can message us directly on Telegram',
                     'Clear scope and timeline estimate agreed before development starts',
                     '14 days of revisions within the agreed scope included after launch',
                   ]

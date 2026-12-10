@@ -9,11 +9,10 @@ const processCopy = {
     title:'Як проходить проєкт',
     intro:'На кожному етапі зрозуміло, над чим працюємо, які рішення потрібно погодити та що буде далі.',
     steps:[
-      ['Аналіз і план','Уточнюємо цілі, вивчаємо поточні процеси й погоджуємо обсяг робіт.'],
-      ['Дизайн','Продумуємо структуру й сценарії та погоджуємо вигляд інтерфейсу.'],
-      ['Розробка','Створюємо рішення, налаштовуємо інтеграції та перевіряємо робочі сценарії.'],
-      ['Запуск','Публікуємо рішення й допомагаємо команді почати з ним працювати.'],
-      ['Розвиток','Оцінюємо результат і визначаємо, що варто покращити далі.'],
+      ['Короткий дзвінок','За 20 хвилин обговорюємо задачу, поточні інструменти й пріоритети.'],
+      ['Демо та кошторис','Показуємо демо до оплати й фіксуємо ціну та строки для погодженого обсягу.'],
+      ['Розробка й запуск','Розробляємо й запускаємо рішення з оплатою двома частинами 50/50.'],
+      ['Передача доступів','Передаємо погоджені доступи й протягом 14 днів вносимо правки в межах погодженого функціоналу.'],
     ],
     highlights:[
       ['Орієнтовно 1–2 тижні','Лендинг або Telegram-бот для прийому заявок'],
@@ -25,11 +24,10 @@ const processCopy = {
     title:'How a project works',
     intro:'At each stage, you know what we’re working on, which decisions need approval and what comes next.',
     steps:[
-      ['Discovery and scope','We clarify your goals, review current workflows and agree on the scope.'],
-      ['Design','We plan the structure and user journeys, then agree on the interface design.'],
-      ['Development','We build the solution, connect the tools and test the key workflows.'],
-      ['Launch','We publish the solution and help your team get started.'],
-      ['Iteration','We review the outcome and agree on what to improve next.'],
+      ['Intro call','We spend 20 minutes discussing your goal, tools and priorities.'],
+      ['Demo and quote','We show a demo before payment and fix the price and timing for the agreed scope.'],
+      ['Build and launch','We build and launch the solution with payment split 50/50.'],
+      ['Access handover','We hand over the agreed access and include in-scope revisions for 14 days.'],
     ],
     highlights:[
       ['Typically 1–2 weeks','Focused landing page or Telegram enquiry bot'],
@@ -49,7 +47,7 @@ export default function WorkProcess({uk,reduced}:{uk:boolean;reduced:boolean}){
     const steps=[...list.querySelectorAll<HTMLElement>('.process-stage')]
     const markers=steps.map(step=>step.querySelector<HTMLElement>('.process-marker')!)
     const mobile=matchMedia('(max-width:760px)')
-    let thresholds=[0,.25,.50,.75,1]
+    let thresholds=steps.map((_,index)=>index/(steps.length-1))
 
     function measure(){
       const origin=list!.getBoundingClientRect()

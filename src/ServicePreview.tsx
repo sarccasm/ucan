@@ -1,13 +1,13 @@
 import { useState } from 'react'
 
-export default function ServicePreview({kind,uk}:{kind:string;uk:boolean}){
+export default function ServicePreview({kind,uk,repair=false}:{kind:string;uk:boolean;repair?:boolean}){
   const [stage,setStage]=useState(0)
   const say=(ua:string,en:string)=>uk?ua:en
   const labels=[say('Сайт','Website'),'Telegram','CRM']
   return <div className={`bento-preview bento-${kind}`}>
     {kind==='web'&&<div className="bento-screen">
-      <div className="bento-bar">● ● ● <span>UCAN</span></div>
-      <strong>{say('Бронювання студії','Studio booking')}</strong>
+      <div className="bento-bar">● ● ● <span>{repair?'Watch Store Service':'UCAN'}</span></div>
+      <strong>{repair?say('Запис на ремонт годинника','Watch repair booking'):say('Бронювання студії','Studio booking')}</strong>
       <div className="bento-slot">{say('П’ятниця · 15:00','Friday · 3:00 PM')}</div>
       <button type="button" aria-pressed={Boolean(stage)} onClick={()=>setStage(1-stage)}>{stage?say('Час заброньовано ✓','Slot booked ✓'):say('Забронювати час','Book a slot')}</button>
     </div>}

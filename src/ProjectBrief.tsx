@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { telegramURL } from './commercial'
 
 const services = [
@@ -22,6 +22,22 @@ const serviceForScope: Record<string, string> = {
   support: 'maintenance',
 }
 
+const channels = [
+  ['telegram', 'Telegram', 'Telegram'],
+  ['viber', 'Viber', 'Viber'],
+  ['call', 'Дзвінок', 'Phone call'],
+] as const
+type Channel = typeof channels[number][0]
+const draftKey='ucan-brief-network-draft'
+type Draft={channel:Channel;mode:'quick'|'full';fields:Record<string,string>;selected:string[];id:string;body:string}
+function readDraft():Draft|null{
+  try {
+    const value=JSON.parse(localStorage.getItem(draftKey)??'null')
+    return value&&value.fields&&Array.isArray(value.selected)&&typeof value.id==='string'
+      &&channels.some(([id])=>id===value.channel)?value:null
+  } catch { return null }
+}
+
 type Status = 'idle' | 'sending' | 'preview' | 'telegram' | 'copied' | 'sent' | 'failed'
 
 export default function ProjectBrief({
@@ -35,16 +51,22 @@ export default function ProjectBrief({
   setDescription: (value: string) => void
   scopeServices: string[]
 }) {
+  const [draft]=useState(readDraft)
+  const [saved,setSaved]=useState(Boolean(draft))
+  const [channel,setChannel]=useState<Channel>(draft?.channel??'telegram')
+  useEffect(()=>{
+    if(draft?.fields.description&&!description)setDescription(draft.fields.description)
+  },[]) // Restore once; later scope changes and edits take priority.
   const formRef = useRef<HTMLFormElement>(null)
   const pending = useRef(false)
-  const attempt = useRef<{ body: string; id: string } | null>(null)
-  const [mode, setMode] = useState<'quick' | 'full'>('quick')
+  const attempt = useRef<{ body: string; id: string } | null>(draft?{body:draft.body,id:draft.id}:null)
+  const [mode, setMode] = useState<'quick' | 'full'>(draft?.mode??'quick')
   const [status, setStatus] = useState<Status>('idle')
-  const [choices, setChoices] = useState<Record<string, boolean>>({})
+  const [choices, setChoices] = useState<Record<string, boolean>>(()=>Object.fromEntries((draft?.selected??[]).map(id=>[id,true])))
   const suggested = scopeServices.map(service => serviceForScope[service])
   const selected = services.filter(([id]) => choices[id] ?? suggested.includes(id)).map(([id]) => id)
   const [serviceError, setServiceError] = useState(false)
-  const [deadline, setDeadline] = useState('')
+  const [deadline, setDeadline] = useState(draft?.fields.deadline??'')
   const t = (ua: string, en: string) => (uk ? ua : en)
 
   function validateAndCollect(form: HTMLFormElement) {
@@ -53,8 +75,8 @@ export default function ProjectBrief({
     const contact = form.elements.namedItem('contact') as HTMLInputElement
     const value = String(fields.get('contact') ?? '').trim()
     const phone = value.replace(/[\s().-]/g, '')
-    if (!/^@[A-Za-z0-9_]{5,32}$/.test(value) && !/^\+?\d{7,15}$/.test(phone)) {
-      contact.setCustomValidity(t('Введіть @username або номер телефону.', 'Enter a @username or a phone number.'))
+    if (!(channel==='telegram'&&/^@[A-Za-z0-9_]{5,32}$/.test(value)) && !/^\+?\d{7,15}$/.test(phone)) {
+      contact.setCustomValidity(channel==='telegram'?t('Введіть @username або номер телефону.', 'Enter a @username or a phone number.'):t('Введіть номер телефону.','Enter a phone number.'))
       contact.reportValidity()
       return null
     }
@@ -104,7 +126,10 @@ export default function ProjectBrief({
       [t('Ім’я', 'Name'), fields.get('name')],
       [t('Компанія або бренд', 'Company or brand'), mode === 'full' ? fields.get('company') : ''],
       ['Email', mode === 'full' ? fields.get('email') : ''],
+      [t('Канал зв’язку','Contact channel'), channels.find(([id])=>id===channel)?.[uk?1:2]],
       [t('Контакт', 'Contact'), value],
+      [t('День дзвінка','Call day'), fields.get('callDay')],
+      [t('Час дзвінка за Києвом','Call time in Kyiv'), fields.get('callTime')],
       [t('Послуги', 'Services'), labels],
       [t('Орієнтовний бюджет', 'Estimated budget'), budget],
       [t('Опис проєкту', 'Project summary'), description],
@@ -161,15 +186,13 @@ export default function ProjectBrief({
 
     if (!endpoint) {
       if (telegramURL) {
+        window.open(telegramURL, '_blank', 'noopener,noreferrer')
         try {
           await navigator.clipboard.writeText(textContent)
+          setStatus('telegram')
         } catch {
-          /* clipboard optional */
+          triggerDownload(textContent)
         }
-        const cleanBase = telegramURL.replace(/\/$/, '')
-        const tgMessage = textContent.length > 1500 ? textContent.slice(0, 1497) + '...' : textContent
-        window.open(`${cleanBase}?text=${encodeURIComponent(tgMessage)}`, '_blank', 'noopener,noreferrer')
-        setStatus('telegram')
         return
       }
       triggerDownload(textContent)
@@ -181,6 +204,10 @@ export default function ProjectBrief({
       company: String(fields.get('company') ?? '').trim(),
       email: String(fields.get('email') ?? '').trim(),
       contact: value,
+      channel,
+      callDay: fields.get('callDay'),
+      callTime: fields.get('callTime'),
+      timeZone: 'Europe/Kyiv',
       services: selected,
       budget: fields.get('budget'),
       description: description.trim(),
@@ -199,8 +226,16 @@ export default function ProjectBrief({
         signal: AbortSignal.timeout(12000),
       })
       const result = await response.json()
-      setStatus(response.ok && result?.delivered === true ? 'sent' : 'failed')
+      if(!response.ok||result?.delivered!==true)throw new Error('Delivery not confirmed')
+      setStatus('sent')
+      try {localStorage.removeItem(draftKey)} catch { /* storage may be blocked */ }
+      setSaved(false)
     } catch {
+      try {
+        const values=Object.fromEntries([...fields].filter(([name])=>name!=='services').map(([name,value])=>[name,String(value)]))
+        localStorage.setItem(draftKey,JSON.stringify({channel,mode,fields:values,selected,body,id:attempt.current.id}))
+        setSaved(true)
+      } catch {setSaved(false)}
       setStatus('failed')
     } finally {
       pending.current = false
@@ -238,18 +273,30 @@ export default function ProjectBrief({
 
       <form ref={formRef} className="project-form" onSubmit={submit} onChange={resetFeedback}>
         <fieldset className="project-fields" disabled={status === 'sending' || status === 'sent'}>
+          <fieldset className="project-chips" data-brief-field>
+            <legend>{t('Як з вами зв’язатися?','How should we contact you?')}</legend>
+            {channels.map(([id,ua,en])=><label key={id}>
+              <input type="radio" name="channel" value={id} checked={id===channel} onChange={()=>{
+                setChannel(id)
+                formRef.current?.querySelector<HTMLInputElement>('[name="contact"]')?.setCustomValidity('')
+              }}/>
+              <span>{t(ua,en)}</span>
+            </label>)}
+          </fieldset>
           <div className="project-grid" data-brief-field>
             <label>
               {t('Ім’я', 'Your name')}
-              <input name="name" autoComplete="name" required maxLength={100} />
+              <input name="name" defaultValue={draft?.fields.name} autoComplete="name" required maxLength={100} />
             </label>
             <label>
-              {t('Telegram або телефон', 'Telegram or phone')}
+              {channel==='telegram'?t('Telegram або телефон', 'Telegram or phone'):t('Номер телефону','Phone number')}
               <input
                 name="contact"
                 required
                 maxLength={64}
-                placeholder="@username / +380…"
+                defaultValue={draft?.fields.contact}
+                inputMode={channel==='telegram'?'text':'tel'}
+                placeholder={channel==='telegram'?'@username / +380…':'+380…'}
                 onInput={event => event.currentTarget.setCustomValidity('')}
               />
             </label>
@@ -257,12 +304,13 @@ export default function ProjectBrief({
               <>
                 <label>
                   {t('Компанія або бренд', 'Company or brand')}
-                  <input name="company" autoComplete="organization" maxLength={120} />
+                  <input name="company" defaultValue={draft?.fields.company} autoComplete="organization" maxLength={120} />
                 </label>
                 <label>
                   Email
                   <input
                     name="email"
+                    defaultValue={draft?.fields.email}
                     type="email"
                     autoComplete="email"
                     maxLength={180}
@@ -301,7 +349,7 @@ export default function ProjectBrief({
               <legend>{t('Орієнтовний бюджет', 'Estimated budget')}</legend>
               {budgets.map((budget, i) => (
                 <label key={budget}>
-                  <input type="radio" name="budget" value={String(i)} />
+                  <input type="radio" name="budget" value={String(i)} defaultChecked={draft?.fields.budget===String(i)} />
                   <span>{i === 0 ? t(budget, 'Up to $100') : budget}</span>
                 </label>
               ))}
@@ -324,6 +372,14 @@ export default function ProjectBrief({
             />
           </label>
 
+          <details className="brief-call">
+            <summary>{t('Зручний час для дзвінка (необов’язково)','Preferred call time (optional)')}</summary>
+            <div className="project-grid">
+              <label>{t('День','Day')}<input type="date" name="callDay" defaultValue={draft?.fields.callDay}/></label>
+              <label>{t('Час за Києвом','Time in Kyiv')}<input type="time" name="callTime" defaultValue={draft?.fields.callTime}/></label>
+            </div>
+          </details>
+
           {mode === 'full' && (
             <div className="project-grid" data-brief-field>
               <label>
@@ -345,6 +401,7 @@ export default function ProjectBrief({
                 {t('Посилання на референси', 'Reference links')}
                 <textarea
                   name="references"
+                  defaultValue={draft?.fields.references}
                   rows={2}
                   maxLength={700}
                   placeholder="https://"
@@ -363,10 +420,11 @@ export default function ProjectBrief({
               : endpoint
                 ? t('Надіслати бриф', 'Send brief')
                 : telegramURL
-                  ? t('Відкрити заявку в Telegram ↗', 'Send enquiry via Telegram ↗')
+                  ? t('Скопіювати й відкрити Telegram', 'Copy and open Telegram')
                   : t('Завантажити бриф', 'Download brief')}
         </button>
 
+        {telegramURL&&<a className="brief-telegram" href={telegramURL}>{t('Написати напряму в Telegram','Message directly on Telegram')}</a>}
         {!endpoint && (
           <div className="brief-alt-actions">
             <button type="button" onClick={copyBrief}>
@@ -381,8 +439,8 @@ export default function ProjectBrief({
         <p className="project-status" data-state={status} role="status">
           {status === 'telegram' &&
             t(
-              'Чат Telegram відкрито з готовим текстом (копія також збережена в буфер обміну).',
-              'Telegram chat opened with your pre-filled enquiry (also copied to clipboard).',
+              'Текст скопійовано. Вставте його в чат Telegram і надішліть.',
+              'Text copied. Paste it into the Telegram chat and send it.',
             )}
           {status === 'copied' &&
             t(
@@ -393,6 +451,7 @@ export default function ProjectBrief({
           {status === 'sent' && t('Бриф доставлено команді UCAN.', 'Your brief reached the UCAN team.')}
           {status === 'failed' &&
             t('Доставку не підтверджено. Спробуйте ще раз.', 'Delivery could not be confirmed. Try again.')}
+          {saved&&status!=='sent'&&t(' Чернетку збережено в цьому браузері.', ' Your draft is saved in this browser.')}
         </p>
       </form>
     </div>

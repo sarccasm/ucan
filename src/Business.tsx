@@ -1,4 +1,5 @@
-import { useState, type MouseEvent } from 'react'
+import { basePrice, launchEstimate, plans } from './Plans'
+import { useRef, useState, type MouseEvent } from 'react'
 import routes from './serviceRoutes.json'
 import { offerings } from './offerings'
 import ServicePreview from './ServicePreview'
@@ -81,6 +82,8 @@ const extras=[
   ['languages','Кілька мов','Multiple languages'],
   ['ai','Відповіді бота зі ШІ','AI bot replies'],
   ['routing','Автоматичний розподіл заявок','Automatic enquiry routing'],
+  ['sheets','Google Таблиці','Google Sheets'],
+  ['alerts','Сповіщення команді','Team notifications'],
 ]
 export function ScopeBuilder({uk,onPick,initial}:{uk:boolean;onPick:(items:string,slugs:string[])=>void;initial:string}){
   const [picked,setPicked]=useState<string[]>(()=>packageIds.includes(initial)?[initial]:[])
@@ -88,6 +91,10 @@ export function ScopeBuilder({uk,onPick,initial}:{uk:boolean;onPick:(items:strin
   const titles=routes.filter(item=>picked.includes(item.slug)).map(item=>uk?item.uk:item.en)
   const additions=extras.filter(([id])=>options.includes(id)).map(([,ua,en])=>select(uk,ua,en))
   const summary=[...titles,...additions]
+  const recommendation=plans.find(plan=>plan.slugs.length===picked.length
+    && plan.slugs.every(slug=>picked.includes(slug))
+    && plan.features.length===options.length
+    && plan.features.every(feature=>options.includes(feature)))
   const change=(values:string[],id:string)=>values.includes(id)?values.filter(value=>value!==id):[...values,id]
   return <section id="estimate" tabIndex={-1} className="scope-section">
     <div className="shell block-pad scope-layout">
@@ -104,11 +111,16 @@ export function ScopeBuilder({uk,onPick,initial}:{uk:boolean;onPick:(items:strin
       <aside className="scope-summary" aria-labelledby="scope-summary-title">
         <h3 id="scope-summary-title">{select(uk,'Склад проєкту','Project scope')}</h3>
         <div className="scope-breakdown" aria-live="polite">
+          {summary.length>0&&<div>
+            <h4>{select(uk,'Рекомендований варіант','Recommended option')}</h4>
+            <p>{recommendation?`${recommendation.name} · ${recommendation.minimum===null?select(uk,'Індивідуальна оцінка','Custom quote'):basePrice(recommendation.minimum,uk)}`:select(uk,'Індивідуальна оцінка','Custom quote')}</p>
+            <p>{recommendation?.name==='START'?launchEstimate(uk):select(uk,'Термін і додаткові витрати уточнимо після оцінки.','We confirm timing and any extra costs after scoping.')}</p>
+          </div>}
           {summary.length===0&&<p>{select(uk,'Оберіть потрібні послуги.','Choose the services you need.')}</p>}
           {[[select(uk,'Послуги','Services'),titles],[select(uk,'Функції','Features'),additions]].map(([label,items])=>Array.isArray(items)&&items.length>0&&
             <div key={String(label)}><h4>{label}</h4><ul>{items.map(item=><li key={item}>{item}</li>)}</ul></div>)}
         </div>
-        {picked.length>0&&<a className="button business-cta" href="#contacts" onClick={()=>onPick(summary.join('; '),picked)}>{select(uk,'Перенести в бриф','Add to brief')}</a>}
+        {picked.length>0&&<a className="button business-cta" href="#contacts" onClick={()=>onPick(summary.join('; '),picked)}>{select(uk,'Додати цю збірку до заявки','Add this build to the enquiry')}</a>}
       </aside>
     </div>
   </section>
@@ -131,13 +143,13 @@ export function SystemComparison({uk}:{uk:boolean}){
   const connected=uk
     ? [
         'Сайт збирає чистий контакт і запит, а ШІ-бот за потреби відповідає на типові питання.',
-        'За секунду команда бачить структуроване сповіщення в робочому чаті Telegram.',
+        'Команда бачить структуроване сповіщення в робочому чаті Telegram.',
         'Заявка автоматично стає карткою в CRM без ручного копіювання даних.',
         'Одразу є відповідальний, наступна задача та прозора історія кожного клієнта.',
       ]
     : [
         'Your website captures clean intent and contact info, while an AI bot can answer FAQs.',
-        'Within a second your team gets a structured alert in their Telegram workspace chat.',
+        'Your team gets a structured alert in their Telegram workspace chat.',
         'The enquiry automatically becomes a CRM record without manual copy-pasting.',
         'Every lead gets an assigned owner, a next action and a clear activity trail.',
       ]
@@ -185,7 +197,7 @@ export function SupportInfo({uk}:{uk:boolean}){
           badge:'02 · Месенджери й ШІ',
           title:'Telegram-боти та ШІ-відповіді',
           body:'Миттєві сповіщення в чат команди, боти для прийому заявок та ШІ-помічники за вашими матеріалами.',
-          tags:['Telegram Bot API','Сповіщення за 1 с','ШІ-відповіді (LLM)','Кваліфікація запиту'],
+          tags:['Telegram Bot API','Сповіщення в чаті','ШІ-відповіді (LLM)','Кваліфікація запиту'],
         },
         {
           badge:'03 · Облік клієнтів',
@@ -211,7 +223,7 @@ export function SupportInfo({uk}:{uk:boolean}){
           badge:'02 · Messaging & AI',
           title:'Telegram bots & AI replies',
           body:'Instant team chat alerts, structured intake bots and AI assistants trained on your approved materials.',
-          tags:['Telegram Bot API','1s team alerts','AI replies (LLM)','Lead qualification'],
+          tags:['Telegram Bot API','Team chat alerts','AI replies (LLM)','Lead qualification'],
         },
         {
           badge:'03 · Pipeline',
@@ -227,15 +239,19 @@ export function SupportInfo({uk}:{uk:boolean}){
         },
       ]
   const copy=uk?[
-    ['Від чого залежить вартість?', 'Від типу сайту, кількості сторінок, потрібних інтеграцій і супроводу. Опишіть завдання у брифі, щоб ми оцінили його індивідуально.'],
+    ['Як фіксується ціна?', 'Фіксуємо ціну на погоджений обсяг робіт до старту. Якщо після узгодження з’являються нові функції, їхню вартість та строк погоджуємо окремо.'],
     ['Скільки часу займає розробка?', 'Орієнтовно 1–2 тижні для лендингу або Telegram-бота та 3–4 тижні для зв’язки сайту з ботом і CRM. Точний термін фіксуємо до старту після оцінки задачі.'],
     ['Чи можна підключити мою CRM?', 'Перевіримо, чи ваша система має відкритий API або вебхуки. Сайт і Telegram-бот можуть передавати заявки в CRM або таблицю обліку, якою вже користується команда.'],
+    ['Що потрібно для старту?', 'Ціль проєкту, приклади або матеріали бізнесу та інформація про інструменти, якими користується команда. Доступи запитуємо лише за потреби.'],
+    ['Кому належать дані та акаунти?', 'Узгоджуємо, на чиїх акаунтах працюватимуть домен, хостинг, бот і CRM, хто матиме доступ та як передаватимуться дані після запуску.'],
     ['Хто оплачує домен і сторонні сервіси?', offerings.uk.terms],
     ['Чи допомагаєте після запуску?', 'Так. Погоджені правки в перші 14 днів після запуску вже включені. Подальший супровід може охоплювати оновлення контенту, технічні правки й контроль працездатності.'],
   ]:[
-    ['What affects the cost?', 'Website type, page count, integrations and ongoing support shape the scope. Describe your project in the brief for a tailored estimate.'],
+    ['How is the price fixed?', 'We fix the price for the agreed scope before work starts. Any added features get a separate quote and timeline.'],
     ['How long does a project take?', 'Typically 1–2 weeks for a focused landing page or Telegram bot, and 3–4 weeks for a connected website, bot and CRM setup. We confirm the exact timeline before starting.'],
     ['Can you connect my current CRM?', 'We check whether your CRM supports API or webhook integrations. Your website and Telegram bot can route leads into the CRM or workspace your team already uses.'],
+    ['What do you need to start?', 'A project goal, examples or business materials, and a list of the tools your team uses. We ask for access only when required.'],
+    ['Who owns the accounts and data?', 'We agree which accounts will host the domain, site, bot and CRM, who has access and how data is handed over after launch.'],
     ['What is paid for separately?', offerings.en.terms],
     ['Do you provide support after launch?', 'Yes. Revisions within the agreed scope are included for the first 14 days after launch. Ongoing care can cover content updates, technical fixes and uptime checks.'],
   ]
@@ -265,6 +281,12 @@ export function SupportInfo({uk}:{uk:boolean}){
 }
 
 export function SelectedWork({uk}:{uk:boolean}){
+  const preview=useRef<HTMLDialogElement>(null)
+  const [example,setExample]=useState<'web'|'crm'>('web')
+  function openPreview(kind:'web'|'crm'){
+    setExample(kind)
+    preview.current?.showModal()
+  }
   const [watchDevice,setWatchDevice]=useState<'desktop'|'mobile'>('desktop')
   const [ucanDevice,setUcanDevice]=useState<'desktop'|'mobile'>('desktop')
   return <section id="portfolio" tabIndex={-1} className="selected-work dark" aria-labelledby="selected-work-title">
@@ -318,9 +340,10 @@ export function SelectedWork({uk}:{uk:boolean}){
           </ul>
           <h3>Watch Store Service</h3>
           <dl className="case-breakdown">
+            <div><dt>{select(uk,'Ніша','Industry')}</dt><dd>{select(uk,'Годинникова майстерня','Watch repair workshop')}</dd></div>
             <div>
               <dt>{select(uk,'Задача','Challenge')}</dt>
-              <dd>{select(uk,'Клієнти уточнювали ціни ремонту й наявність моделей вручну — майстерні була потрібна зрозуміла онлайн-вітрина.','Customers asked about repair pricing and watch availability manually — the workshop needed one clear digital storefront.')}</dd>
+              <dd>{select(uk,'Майстерні потрібна онлайн-вітрина, де клієнт може знайти послугу, переглянути каталог і записатися на ремонт.','The workshop needed a digital storefront where customers could find services, browse the catalogue and request a repair.')}</dd>
             </div>
             <div>
               <dt>{select(uk,'Рішення','Solution')}</dt>
@@ -331,6 +354,7 @@ export function SelectedWork({uk}:{uk:boolean}){
               <dd>{select(uk,'Відвідувач із телефону бачить вартість робіт, підбирає модель і залишає готову заявку майстру.','Mobile visitors can check repair scope, filter models and submit a complete service enquiry.')}</dd>
             </div>
           </dl>
+          <button className="button" type="button" onClick={()=>openPreview('web')}>{select(uk,'Спробувати приклад запису','Try a booking example')}</button>
           <a className="button case-cta" href="https://watchstoreservice.cv.ua/" target="_blank" rel="noreferrer">{select(uk,'Відкрити живий сайт ↗','Visit live website ↗')}</a>
         </div>
       </article>
@@ -384,9 +408,18 @@ export function SelectedWork({uk}:{uk:boolean}){
               <dd>{select(uk,'Інтерактивний вибір послуг, симулятор проходження заявки для різних ніш і швидке перенесення сценарію прямо в Telegram-бриф.','Interactive scope selection, multi-niche lead flow simulator and one-click transfer into a pre-filled Telegram brief.')}</dd>
             </div>
           </dl>
+          <button className="button" type="button" onClick={()=>openPreview('crm')}>{select(uk,'Спробувати приклад CRM','Try a CRM example')}</button>
           <a href="#demo">{select(uk,'Протестувати маршрут заявки ↑','Test the enquiry workflow ↑')}</a>
         </div>
       </article>
+      <dialog className="case-dialog" ref={preview} aria-labelledby="case-dialog-title">
+        <div className="case-dialog-heading">
+          <h3 id="case-dialog-title">{example==='web'?select(uk,'Приклад запису','Booking example'):select(uk,'Приклад роботи з CRM','CRM example')}</h3>
+          <form method="dialog"><button type="submit">{select(uk,'Закрити','Close')}</button></form>
+        </div>
+        <p>{select(uk,'Демонстрація з тестовими даними.','Simulation with sample data.')}</p>
+        <ServicePreview key={example} kind={example} uk={uk} repair={example==='web'}/>
+      </dialog>
     </div>
   </section>
 }
