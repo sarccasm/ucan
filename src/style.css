@@ -631,15 +631,18 @@ section[id]{scroll-margin-top:calc(var(--masthead,83px) + 14px)}
 .work-live-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:rgb(38 176 128 / .18);border:1px solid rgb(104 228 182 / .38);color:#d7fff0;font-size:.75rem;font-weight:800}
 .work-live-pill i{width:7px;height:7px;border-radius:50%;background:#46e0a8;box-shadow:0 0 8px #46e0a8}
 .work-ref-pill{background:rgb(76 119 255 / .2);border-color:rgb(144 176 255 / .38);color:#dee8ff}
-.work-mockup-link{display:grid;justify-items:center;text-decoration:none}
-.watch-mockup{justify-self:center;width:100%;min-height:270px;padding:clamp(16px,2.6vw,26px);gap:14px;align-content:start;background:#0a1122;border-color:#4b649b}
+.work-mockup-link{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-decoration:none}
+.watch-mockup{justify-self:center;width:100%;min-width:0;min-height:270px;grid-template-columns:minmax(0,1fr);padding:clamp(16px,2.6vw,26px);gap:14px;align-content:start;background:#0a1122;border-color:#4b649b}
 .work-mockup-link:hover .watch-mockup{border-color:#9ab6ff}
 .watch-mockup[data-device=mobile]{width:min(100%,260px)}
+.watch-mockup .bento-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;overflow-wrap:anywhere}
+.watch-mockup[data-device=mobile] .bento-bar{grid-template-columns:minmax(0,1fr)}
+.watch-mockup[data-device=mobile] .bento-bar span:last-child{grid-row:1;justify-self:end}
 .watch-hero-strip{display:grid;gap:4px;padding:12px 14px;border-radius:10px;background:linear-gradient(135deg,#182b57,#111e3d);border:1px solid rgb(137 167 238 / .25)}
 .watch-hero-strip small{font-size:.71rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#98b4f5}
 .watch-hero-strip strong{font-size:clamp(1.15rem,2vw,1.65rem);line-height:1.15;letter-spacing:-.03em;color:#fff}
 .watch-modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.watch-mockup[data-device=mobile] .watch-modules{grid-template-columns:1fr}
+.watch-mockup[data-device=mobile] .watch-modules{grid-template-columns:minmax(0,1fr)}
 .watch-modules>div{display:grid;gap:3px;padding:10px 11px;border-radius:9px;background:#121e3b;border:1px solid rgb(125 152 214 / .22)}
 .watch-modules small{font-size:.69rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#90aadf}
 .watch-modules span{font-size:.8rem;line-height:1.35;color:#e3ecff;font-weight:600}
