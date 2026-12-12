@@ -8,8 +8,8 @@ for(const [suffix,template] of [['','index.html'],['-uk','uk.html']]){
     const fullTitle=`${title} · UCAN`
     const desc=`${title} · UCAN. ${suffix?'Дізнайтеся, що входить у послугу, й підготуйте бриф.':'Explore the service scope and prepare a brief.'}`
     const file=`service-${slug}${suffix}.html`
-    const enUrl=`${site}service-${slug}.html`
-    const ukUrl=`${site}service-${slug}-uk.html`
+    const enUrl=`${site}service-${slug}`
+    const ukUrl=`${site}service-${slug}-uk`
     const selfUrl=suffix?ukUrl:enUrl
     const page=html
       .replace(/<title>.*?<\/title>/,`<title>${fullTitle}</title>`)
@@ -28,8 +28,8 @@ for(const [suffix,template] of [['','index.html'],['-uk','uk.html']]){
   }
 }
 
-const pages=['','uk.html',...routes.flatMap(({slug})=>[
-  `service-${slug}.html`,`service-${slug}-uk.html`,
+const pages=['','uk',...routes.flatMap(({slug})=>[
+  `service-${slug}`,`service-${slug}-uk`,
 ])]
 const entries=pages.map(page=>`  <url><loc>${site}${page}</loc></url>`).join('\n')
 await writeFile('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
