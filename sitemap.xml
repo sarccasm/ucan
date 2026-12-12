@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://ucan.group/</loc></url>
-  <url><loc>https://ucan.group/uk.html</loc></url>
-  <url><loc>https://ucan.group/service-web.html</loc></url>
-  <url><loc>https://ucan.group/service-web-uk.html</loc></url>
-  <url><loc>https://ucan.group/service-telegram.html</loc></url>
-  <url><loc>https://ucan.group/service-telegram-uk.html</loc></url>
-  <url><loc>https://ucan.group/service-crm.html</loc></url>
-  <url><loc>https://ucan.group/service-crm-uk.html</loc></url>
-  <url><loc>https://ucan.group/service-support.html</loc></url>
-  <url><loc>https://ucan.group/service-support-uk.html</loc></url>
+  <url><loc>https://ucan.group/uk</loc></url>
+  <url><loc>https://ucan.group/service-web</loc></url>
+  <url><loc>https://ucan.group/service-web-uk</loc></url>
+  <url><loc>https://ucan.group/service-telegram</loc></url>
+  <url><loc>https://ucan.group/service-telegram-uk</loc></url>
+  <url><loc>https://ucan.group/service-crm</loc></url>
+  <url><loc>https://ucan.group/service-crm-uk</loc></url>
+  <url><loc>https://ucan.group/service-support</loc></url>
+  <url><loc>https://ucan.group/service-support-uk</loc></url>
 </urlset>
