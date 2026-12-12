@@ -1,6 +1,6 @@
 import {readFile,writeFile} from 'node:fs/promises'
 const routes=JSON.parse(await readFile('src/serviceRoutes.json','utf8'))
-const site='https://sarccasm.github.io/ucan/'
+const site='https://ucan.group/'
 for(const [suffix,template] of [['','index.html'],['-uk','uk.html']]){
   const html=await readFile('dist/'+template,'utf8')
   for(const {slug,uk,en} of routes){
@@ -27,3 +27,17 @@ for(const [suffix,template] of [['','index.html'],['-uk','uk.html']]){
     await writeFile(`dist/${file}`,page)
   }
 }
+
+const pages=['','uk.html',...routes.flatMap(({slug})=>[
+  `service-${slug}.html`,`service-${slug}-uk.html`,
+])]
+const entries=pages.map(page=>`  <url><loc>${site}${page}</loc></url>`).join('\n')
+await writeFile('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries}
+</urlset>
+`)
+await writeFile('dist/robots.txt',`User-agent: *
+Allow: /
+Sitemap: ${site}sitemap.xml
+`)
